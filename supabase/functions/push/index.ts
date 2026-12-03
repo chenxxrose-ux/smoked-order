@@ -5,7 +5,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
-const ORIGINS = ["https://chenxxrose-ux.github.io"];
+const ORIGINS = ["https://smoked-order-tw.vercel.app", "https://chenxxrose-ux.github.io"];
 const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/, /^web\.push\.apple\.com$/, /\.notify\.windows\.com$/, /^android\.googleapis\.com$/];
 const TEXT: Record<string, string> = { new: "有新訂單", edit: "訂單有修改", del: "有訂單被刪除", back: "有訂單被復原" };
 
@@ -42,7 +42,7 @@ async function getVapid() {
     const a = Object.fromEntries((again || []).map((r: { k: string; v: string }) => [r.k, r.v]));
     vapid = { pub: a.vapid_pub, priv: a.vapid_priv };
   }
-  webpush.setVapidDetails("https://chenxxrose-ux.github.io/smoked-order/", vapid.pub, vapid.priv);
+  webpush.setVapidDetails("https://smoked-order-tw.vercel.app/", vapid.pub, vapid.priv);
   return vapid;
 }
 

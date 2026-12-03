@@ -15,7 +15,7 @@
 //    訊息內容一收到就用店家的公鑰加密（跟網頁訂單同一種），這裡解不開；只留不含電話地址的提醒資料（跟每天提醒一樣）。
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const ORIGINS = ["https://chenxxrose-ux.github.io"];
+const ORIGINS = ["https://smoked-order-tw.vercel.app", "https://chenxxrose-ux.github.io"];
 const API = "https://api.line.me/v2/bot";
 const SELF = "https://fodibhcjitnrgpvqttky.supabase.co/functions/v1/line";
 
@@ -110,7 +110,7 @@ async function ask(cfg: Cfg, t: string): Promise<{ msgs: unknown[]; n: number } 
 
 /* ===== 群組自動接單 ===== */
 // 品項清單和拆字規則直接用網頁上的檔案（改菜單只要改網頁），10 分鐘重新抓一次
-const SITE_BASE = "https://chenxxrose-ux.github.io/smoked-order/";
+const SITE_BASE = "https://smoked-order-tw.vercel.app/";
 type Parser = { MENU: any[]; parse: (t: string, m: any[], now: Date) => any };
 let parser: Parser | null = null, parserAt = 0;
 async function getParser(): Promise<Parser | null> {
@@ -265,7 +265,7 @@ async function webhook(body: string, sig: string) {
 }
 
 /* ===== 每天的訂單提醒（凌晨 3 點早市、中午其他市場） ===== */
-const SITE = "https://chenxxrose-ux.github.io/smoked-order/?today&openExternalBrowser=1";   // 用 Safari 打開：LINE 內建瀏覽器記不住密碼，每次都要重輸
+const SITE = "https://smoked-order-tw.vercel.app/?today&openExternalBrowser=1";   // 用 Safari 打開：LINE 內建瀏覽器記不住密碼，每次都要重輸
 type Slot = { t: string; m: string; w: number; d: number; n?: string; i?: string };   // 取貨時間、地點、要秤、外送、稱呼、品項（不含電話地址）
 const isDate = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d);
 function cleanDaily(x: unknown): Record<string, Slot[]> | null {
