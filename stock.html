@@ -484,7 +484,7 @@ const SKIP = "|明天不用";
 const skipKey = r => `${r.cat}|${r.grp}${SKIP}`;
 const isSkipKey = k => String(k).endsWith(SKIP);
 let skipMode = false;   // 按「勾明天不用」才顯示勾選格
-let sortMode = (() => { try { return localStorage.getItem("stockSort") === "o" ? "o" : "y"; } catch (e) { return "y"; } })();
+const sortMode = "o";   // 固定原本順序（使用者覺得照前一天剩多排序反而難找）
 function groupParts(v){
   const g = new Map();
   ROWS.forEach(r => {
@@ -528,9 +528,7 @@ function render(){
   }
   const pDay = prev ? (prev.n === 1 ? "昨天" : `${Number(prev.day.slice(5, 7))}/${Number(prev.day.slice(8))}`) : "";
   // 排序和「明天不用」縮成一行兩個小按鈕
-  const sortLbl = sortMode === "y" && prev ? `${pDay}剩多的在上` : "原本順序";
   let html = `<div class="tools" data-card="排序">
-      <button type="button" class="tbtn" data-sort="${sortMode === "y" ? "o" : "y"}" aria-label="切換排序">${sortLbl} ▾</button>
       <button type="button" class="tbtn${skipMode ? " on" : ""}" data-skipmode>${skipMode ? "勾好了" : "勾明天不用"}</button></div>`;
   let cat = "", grp = null;
   const close = () => { if (grp) { html += "</div>"; grp = null; } };
@@ -722,9 +720,7 @@ function setVal(i, v){
   clearTimeout(saveTimer); saveTimer = setTimeout(() => Sync.run(), 800);
 }
 $("list").addEventListener("click", e => {
-  const so = e.target.closest("button[data-sort]");
   if (e.target.closest("button[data-skipmode]")) { skipMode = !skipMode; $("list").classList.toggle("skipmode", skipMode); fill(true); return; }
-  if (so) { sortMode = so.dataset.sort; try { localStorage.setItem("stockSort", sortMode); } catch (x) {} fill(); return; }
   const sk = e.target.closest("button[data-skip]");
   if (sk) {
     if (!mk) return;
