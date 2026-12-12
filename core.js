@@ -900,3 +900,37 @@ const LineBot = {
     }
   },
 };
+
+/* ===== 新版本自動更新 =====
+   主畫面捷徑從背景回來時，iPhone 會沿用舊畫面。這裡定時看 version.json，有新版就自己重新載入；
+   有沒存的輸入（busy() 為真）就先等，存好後下一次檢查才換。 */
+const AutoUpdate = {
+  start(busy){
+    const me = (document.querySelector('meta[name="build"]') || {}).content;
+    if (!me || !window.fetch) return;
+    try { const u = new URL(location.href); if (u.searchParams.has("u")) { u.searchParams.delete("u"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {}
+    let last = 0, want = "";
+    const check = async force => {
+      if (document.hidden) return;
+      if (!want) {
+        if (force !== true && Date.now() - last < 25 * 1000) return;
+        last = Date.now();
+        try {
+          const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
+          const j = await r.json();
+          if (j && j.build && j.build !== me) want = String(j.build);
+        } catch (e) { return; }
+      }
+      if (!want || (busy && busy())) return;
+      try { if (sessionStorage.getItem("upTo") === want) return; sessionStorage.setItem("upTo", want); } catch (e) {}   // 同一版只試一次，避免重複載入
+      const u = new URL(location.href); u.searchParams.set("u", want);   // 加參數避開快取，拿到真正的新版
+      location.replace(u.toString());
+    };
+    const now = () => check(true);   // 從背景回來：馬上檢查
+    document.addEventListener("visibilitychange", now);
+    window.addEventListener("pageshow", now);
+    window.addEventListener("focus", now);
+    setInterval(check, 30 * 1000);
+    setTimeout(check, 3000);
+  }
+};
