@@ -15,8 +15,8 @@ const $ = id => document.getElementById(id);
 const DAY = 24 * 60 * 60 * 1000, TRASH_DAYS = 30;
 
 function fmtDate(s){ if (!s) return ""; const [y, m, d] = s.split("-").map(Number); const dt = new Date(y, m - 1, d); return `${m}/${d}(${WK[dt.getDay()]})`; }
-const hm = t => new Date(t).toTimeString().slice(0, 5);
-function when(t){ if (!t) return ""; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${hm(t)}`; }
+const hm = t => { const d = twDate(t); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+function when(t){ if (!t) return ""; const d = twDate(t); return `${d.getMonth() + 1}/${d.getDate()} ${hm(t)}`; }
 
 let toastTimer = null;
 function toast(msg, isErr){
@@ -27,6 +27,8 @@ function toast(msg, isErr){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove("show"), isErr ? 4000 : 2600);
 }
+/* 換到下一個畫面（打開彈窗）時，上一個步驟的提示就收掉，不會蓋住新畫面；錯誤提示保留 */
+function toastStale(){ const t = $("toast"); if (t && !t.classList.contains("err")) { clearTimeout(toastTimer); t.classList.remove("show"); } }
 
 /* 複製文字（回傳 Promise：true=成功）；quiet=true 時失敗不跳提示 */
 function copyText(text, btn, quiet){
@@ -419,7 +421,7 @@ const Cloud = {
     if (keep.length < 2) return null;
     const at = Date.now(), uid = await this.uid();
     const text = JSON.stringify({ app: "smoked-order-cloud-backup", v: 1, at, docs: keep.map(d => ({ id: d.id, iv: d.data.iv, ct: d.data.ct, upd: d.data.upd || 0, del: d.data.del || 0, kid: d.data.kid || undefined })) });
-    const sha = await sha256hex(text), set = `${ymd(new Date(at)).replace(/-/g, "")}_${uid.slice(0, 8)}_${hex(crypto.getRandomValues(new Uint8Array(3)))}`;
+    const sha = await sha256hex(text), set = `${ymd(twDate(at)).replace(/-/g, "")}_${uid.slice(0, 8)}_${hex(crypto.getRandomValues(new Uint8Array(3)))}`;
     const parts = []; for (let i = 0; i < text.length; i += 800000) parts.push(text.slice(i, i + 800000));
     if (parts.length > 50) return null;
     for (let i = 0; i < parts.length; i++) await this.commit([this.write(`/rooms/${room}/backups/${set}_${i}`,
@@ -591,7 +593,7 @@ const Backup = {
     const data = await this.build("manual");
     if (data.stockPlain) delete data.stockPlain;
     if (!data.meta) throw new Error("nometa");
-    const name = `煙燻滷味備份-${ymd(new Date()).replace(/-/g, "")}-${hm(Date.now()).replace(":", "")}.json`;
+    const name = `煙燻滷味備份-${ymd(twDate()).replace(/-/g, "")}-${hm(Date.now()).replace(":", "")}.json`;
     const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
     const file = typeof File === "function" ? new File([blob], name, { type: "application/json" }) : null;
     if (file && /iPhone|iPad|Android/.test(navigator.userAgent) && canNativeShare({ files: [file] })) {

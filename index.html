@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="2026-12-13e">
+<meta name="build" content="2026-12-13f">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F7F6F3">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -334,13 +334,13 @@
   .net-bar,.edit-bar{position:sticky;z-index:4;padding:9px 16px;font-size:14px;text-align:center}
   .net-bar{top:0;background:#FBF1DE;color:#8A5A00}
   /* 別支手機有新訂單／修改：上方跳出通知 */
-  .news-bar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:60;display:flex;align-items:center;gap:10px;
-    min-height:54px;padding:10px 14px;border:none;border-radius:16px;background:var(--soy);color:#fff;font-size:16px;font-weight:500;text-align:left;
-    box-shadow:0 8px 24px rgba(0,0,0,.22);animation:newsIn .28s ease-out}
+  .news-bar{position:fixed;left:max(var(--gut),calc(50% - 300px + var(--gut)));right:max(var(--gut),calc(50% - 300px + var(--gut)));top:calc(env(safe-area-inset-top) + 8px);z-index:60;display:flex;align-items:center;gap:10px;
+    min-height:46px;padding:6px 8px 6px 14px;border:none;border-radius:14px;background:var(--soy);color:#fff;font-size:15px;font-weight:500;text-align:left;
+    box-shadow:0 2px 10px rgba(0,0,0,.14);animation:newsIn .28s ease-out}
   .news-bar[hidden]{display:none}
   .news-bar #newsTxt{flex:1;min-width:0;line-height:1.35}
-  .news-bar .news-ic{font-size:20px}
-  .news-bar .news-go{flex:none;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.2);font-size:14px}
+  .news-bar .news-ic{font-size:16px}
+  .news-bar .news-go{flex:none;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.2);font-size:14px}
   @keyframes newsIn{from{transform:translateY(-120%);opacity:0}to{transform:none;opacity:1}}
   .edit-bar{top:0;background:var(--soy);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
   .edit-bar .link-btn{color:#fff;min-height:36px}
@@ -373,7 +373,7 @@
     background:var(--fill);font-size:15px;color:var(--ink);box-shadow:0 0 0 6px var(--paper)}
   .sheet-x:active{background:var(--fill-press)}
   /* 標題在最上面時：標題列整條固定，關閉鈕放在標題列右邊，捲動時不會蓋到內容 */
-  .sheet h3.sheet-hd{position:sticky;top:-14px;z-index:3;background:var(--paper);margin:-26px calc(-1 * var(--gut)) 4px;padding:20px var(--gut) 10px;min-height:44px}
+  .sheet h3.sheet-hd{position:sticky;top:-26px;z-index:3;background:var(--paper);margin:-26px calc(-1 * var(--gut)) 4px;padding:20px var(--gut) 10px;min-height:44px}
   .sheet-hd .sheet-x{position:static;float:none;flex:none;margin:0 -4px 0 auto;box-shadow:none;font-weight:400}
   .sum b{white-space:nowrap}
 
@@ -403,6 +403,14 @@
   .sync-box{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px;color:var(--sub);display:flex;align-items:center;justify-content:space-between;gap:10px}
   .sync-box b{color:var(--ink);font-weight:500}
   .sync-box.cta{display:block}
+  /* 同步＋通知合成一張狀態卡，兩列，各一個按鈕 */
+  .st-card{background:var(--card);border-radius:12px;margin-bottom:12px}
+  .st-card:empty{display:none}
+  .st-card .sync-box{background:none;margin:0;padding:6px 8px 6px 14px;min-height:56px}
+  .st-card .sync-box + .sync-box{border-top:1px solid var(--hair)}
+  .st-card small{font-size:13px;color:var(--sub)}
+  .st-card .push-btn{background:var(--soy-tint);color:var(--soy)}
+  .privacy.pv-end{margin:16px 4px 0;text-align:center}
   .unpriced{color:#B3261E;font-weight:600}
   /* 訂單狀態 */
   .st-seg{margin:0 0 12px;width:100%}
@@ -472,6 +480,15 @@
   /* 右邊一欄一樣寬：「要」和數量格同大小 */
   .it.one .want,.want{width:88px;min-width:88px;border-radius:10px}
   .want.on{box-shadow:inset 0 0 0 1.5px var(--soy)}
+  /* 數量格狀態（兩頁同一套）：空白可填＝白底灰框；打字中＝主色粗框；有數量＝淡主色底＋主色框；0＝黑字一般框 */
+  .stepper.typed input.q{background:var(--card);box-shadow:inset 0 0 0 1px #CFC9C2}
+  .stepper.typed input.q:focus{background:var(--card);box-shadow:inset 0 0 0 2px var(--soy)}
+  .stepper.typed.on input.q:focus{background:var(--soy-tint);box-shadow:inset 0 0 0 2px var(--soy)}
+  .ti-box{box-shadow:inset 0 0 0 1px #CFC9C2;outline:none}
+  .ti-box:focus{box-shadow:inset 0 0 0 2px var(--soy)}
+  .ti-tip{color:#5E5852}
+  .ti-ex button{border:1px solid var(--hair);background:var(--card)}
+  #tiOut{padding-bottom:4px}
 
   /* 金額待確認（2026-12-13） */
   .sum b.tbd{font-size:17px;color:#8A5A00}
@@ -524,6 +541,11 @@
   .order .st-done{background:#2E6B44;color:#fff}
   .order .st-done:active{background:#245636}
   .st-tag .st-l{white-space:nowrap}
+  /* 完成橫條矮一點；金額不換行；市場標籤不被擠 */
+  .st-tag{padding:0 2px 0 12px;font-size:14px;min-height:44px}
+  .oc-it span:last-child{flex:none;white-space:nowrap}
+  .oc-head .oc-mk{flex:none}
+  .oc-tel{min-height:44px}
   .st-tag small{min-width:0}
   .st-tag .link-btn{white-space:nowrap;flex:none}
   .oc-more summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;font-size:14px;color:var(--sub);cursor:pointer}
@@ -643,8 +665,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="dlg" id="dlg"><div class="dlg-box" id="dlgBox" role="dialog" aria-modal="true"></div></div>
 
-<script src="shared.js?v=9"></script>
-<script src="core.js?v=13"></script>
+<script src="shared.js?v=10"></script>
+<script src="core.js?v=14"></script>
 <script src="parse.js?v=6"></script>
 <script>
 /* core.js 是訂購頁和剩貨頁共用的程式，沒有載入就停止，避免動到資料 */
@@ -938,13 +960,15 @@ function calcTotal(items){ return items.reduce((s, l) => s + (l.sub || 0), 0); }
 const hasUnpriced = items => items.some(l => l.sub === null && !l.weigh);
 /* 合計後面的提醒：秤重還沒補、或有品項沒設價格 → 合計不是最後金額 */
 /* 金額狀態：全部算得出→合計；一部分→已知小計＋幾項未計價；全部算不出→金額待確認（不顯示 $0） */
+/* 金額千分位：1200 → 1,200 */
+const nt = n => (Number(n) || 0).toLocaleString("en-US");
 function moneyInfo(items){
   const w = items.filter(l => l.weigh && l.sub === null).length, u = items.filter(l => !l.weigh && l.sub === null).length;
   const open = w + u, known = calcTotal(items), none = items.length > 0 && open === items.length;
   const why = [w ? `${w} 項待秤` : "", u ? `${u} 項未定價` : ""].filter(Boolean).join("、");
   return { open, known, none, why,
     label: !open ? "合計" : none ? "金額" : "已知小計",
-    value: none ? "待確認" : "$" + known,
+    value: none ? "待確認" : "$" + nt(known),
     note: !open ? "" : none ? why : `另有 ${why}，金額另計` };
 }
 function totalNote(items){
@@ -1085,7 +1109,7 @@ const Push = {
   async reg(){ return navigator.serviceWorker.getRegistration("./"); },
   async endpoint(){ try { const r = await this.reg(), s = r && await r.pushManager.getSubscription(); return s ? s.endpoint : ""; } catch (e) { return ""; } },
   box(){
-    return `<div class="sync-box" id="pushBox"><span>🔔 手機通知<br><small>網頁關掉也會通知有新訂單</small></span>${this.on()
+    return `<div class="sync-box" id="pushBox"><span><b>手機通知</b><br><small>網頁關掉也會通知有新訂單</small></span>${this.on()
       ? `<span><span class="push-on">通知中</span> <button type="button" class="link-btn" id="pushOff">關閉</button></span>`
       : `<button type="button" class="push-btn" id="pushOn">開啟</button>`}</div>`;
   },
@@ -1167,7 +1191,7 @@ const Notify = {
     const txt = news.length === 1 ? this.label(news[0]) : `有 ${news.length} 筆訂單更新${who ? `（${who} 等）` : ""}`;
     $id("newsTxt").textContent = txt;            // textContent：客人名字不會被當成程式碼
     $id("newsBar").hidden = false;
-    clearTimeout(this.timer); this.timer = setTimeout(() => this.hide(), 10000);
+    clearTimeout(this.timer); this.timer = setTimeout(() => this.hide(), 6000);
     try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
     this.beep();
     if (document.hidden) { this.unread += news.length; document.title = `(${this.unread}) ${this.title}`; }
@@ -1506,8 +1530,12 @@ const Sync = {
       await this.purgeOld(room, docs);
       Cloud.backupDaily(room, docs).catch(() => {});   // 雲端每日加密備份（今天已經有就跳過）
     }
+    const before = new Map((Vault.orders || []).map(o => [o.id, o]));
     if (changed) await Vault.reload();
-    if (news.length) Notify.show(news);
+    // 別支手機「自動完成」逾期訂單只是狀態整理，不跳通知（列表上會標「自動完成」）
+    const real = news.filter(n => { if (n.kind !== "edit") return true; const a = (Vault.orders || []).find(o => o.id === n.id), b = before.get(n.id);
+      return !(a && a.auto && a.st && b && !b.st); });
+    if (real.length) Notify.show(real);
     return changed;
   },
   fromDoc(d){
@@ -1710,7 +1738,7 @@ function lineDailySoon(){
 async function lineDailySend(){
   if (!Vault.orders || !Sync.on() || !navigator.onLine) return;
   if (Sync.busy) { lineDailySoon(); return; }
-  const today = ymd(new Date()), end = ymd(new Date(Date.now() + 45 * 864e5)), daily = {};
+  const today = ymd(twDate()), end = ymd(twDate(Date.now() + 45 * 864e5)), daily = {};
   for (const o of Vault.orders) {
     if (o.st || !o.date || o.date < today || o.date > end) continue;
     (daily[o.date] = daily[o.date] || []).push({ t: /^\d{1,2}:\d{2}$/.test(o.ptime || "") ? o.ptime : "", m: o.market === "外送" ? "" : String(o.market || "").slice(0, 12),
@@ -1732,7 +1760,7 @@ async function lineDailySend(){
 var lineInboxTimer = null, lineInboxAt = 0, lineInboxBusy = false;
 function lineInboxSoon(){ clearTimeout(lineInboxTimer); lineInboxTimer = setTimeout(lineInboxPull, Date.now() - lineInboxAt > 60000 ? 1500 : 60000); }
 function orderFromText(text, at, extra){
-  const r = parseOrderText(text, MENU, new Date(at));
+  const r = parseOrderText(text, MENU, twDate(at));
   const S = { qty: {}, amounts: {}, want: {}, pcPrice: {} };
   for (const l of r.items) {
     const it = MENU[l.si].items[l.ii];
@@ -1917,7 +1945,7 @@ function setWalk(on){
   walk = !!on;
   document.querySelectorAll("#walkSeg button").forEach(x => { const v = !!x.dataset.w === walk; x.classList.toggle("on", v); x.setAttribute("aria-checked", v); });
   $id("custBox").hidden = walk;
-  if (walk) { showErr("nameErr", false); showErr("phoneErr", false); if (!$id("pdate").value) setDate(ymd(new Date())); }   // 現場客通常今天取
+  if (walk) { showErr("nameErr", false); showErr("phoneErr", false); if (!$id("pdate").value) setDate(ymd(twDate())); }   // 現場客通常今天取
 }
 document.getElementById("walkSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setWalk(b.dataset.w); });
 document.getElementById("titleSeg").addEventListener("click", e => {
@@ -1984,6 +2012,8 @@ new MutationObserver(() => {
   const h = sheet.firstElementChild;
   if (h.tagName === "H3") { h.classList.add("sheet-hd"); h.append(x); } else sheet.prepend(x);
 }).observe(sheet, { childList: true });
+{ let was = modal.classList.contains("show");
+  new MutationObserver(() => { const now = modal.classList.contains("show"); if (now && !was) toastStale(); was = now; }).observe(modal, { attributes: true, attributeFilter: ["class"] }); }
 
 
 /* 還沒選市場：先跳出來問 */
@@ -2020,7 +2050,7 @@ document.getElementById("submitBtn").onclick = async () => {
   const total = lines.reduce((s, l) => s + (l.sub || 0), 0);
   const unpriced = lines.some(l => l.sub === null && !l.weigh);
   const memo = document.getElementById("memo").value.trim();
-  const pv = { ...who, market, memo, prep: { ...prep }, pay, deposit: pay === "deposit" ? (Number(depInput.value) || 0) : 0, odate: ymd(new Date()), items: lines };
+  const pv = { ...who, market, memo, prep: { ...prep }, pay, deposit: pay === "deposit" ? (Number(depInput.value) || 0) : 0, odate: ymd(twDate()), items: lines };
   sheet.innerHTML = `<h3>${editing ? "預覽修改" : "預覽訂單"}</h3>
     <p class="note">確認沒問題再按「儲存訂單」，按了才會存檔。</p>
     <div class="order pv">${orderBodyHtml(pv, -1, true)}</div>
@@ -2033,7 +2063,7 @@ document.getElementById("submitBtn").onclick = async () => {
     if (saving) return;                         // 避免連點存兩筆
     const btn = e.currentTarget;
     const base = editing ? Vault.orders && Vault.orders.find(o => o.id === editing) : null;
-    const order = { id: base ? base.id : Date.now(), odate: base ? base.odate : ymd(new Date()), market, ...who, memo,
+    const order = { id: base ? base.id : Date.now(), odate: base ? base.odate : ymd(twDate()), market, ...who, memo,
       prep: { ...prep }, pay, deposit: pay === "deposit" ? (Number(depInput.value) || 0) : 0,
       items: lines.map(l => ({ cat: l.cat, nm: l.nm, sp: l.sp || "", kind: l.kind, q: l.q, short: l.short, item: l.item, sub: l.sub, weigh: !!l.weigh, est: l.est || null })), total };
     if (base) {                                 // 修改：已秤好的金額保留
@@ -2194,7 +2224,7 @@ async function openOrders(){
 const ST_FILTERS = [["today", "今天"], ["open", "待處理"], ["done", "已完成"], ["cancel", "已取消"], ["all", "全部"]];
 let listFilter = "open";
 // 「今天」：今天取貨、沒取消的，照取貨時間排（LINE 中午提醒的按鈕會直接打開這裡）
-const inFilter = (o, k) => k === "all" || (k === "today" ? o.date === ymd(new Date()) && o.st !== "cancel" : stGroup(o) === k);
+const inFilter = (o, k) => k === "all" || (k === "today" ? o.date === ymd(twDate()) && o.st !== "cancel" : stGroup(o) === k);
 const listOrder = (all, k) => { const ix = [...all.keys()]; if (k !== "today") return ix;
   const key = o => (o.st ? "1" : "0") + (o.ptime || "99");   // 還沒取的在前，照時間；取完的沉到最後
   return ix.sort((a, b) => key(all[a]) < key(all[b]) ? -1 : key(all[a]) > key(all[b]) ? 1 : 0); };
@@ -2291,7 +2321,7 @@ function itemName(l){
 function orderBodyHtml(o, i, preview){
   const items = o.items || [], mi = moneyInfo(items), cancel = o.st === "cancel";
   const rows = items.map(l => `<div class="oc-it"><span>${escapeHtml(itemName(l))}</span>${l.sub === null || l.sub === undefined
-    ? `<span class="num ${l.weigh ? "o-w" : "o-u"}">${l.weigh ? "待秤" : "未定價"}</span>` : `<span class="num">$${l.sub}</span>`}</div>`).join("");
+    ? `<span class="num ${l.weigh ? "o-w" : "o-u"}">${l.weigh ? "待秤" : "未定價"}</span>` : `<span class="num">$${nt(l.sub)}</span>`}</div>`).join("");
   const note = [o.prep ? `<span><i>處理</i>${escapeHtml(prepText(o.prep))}</span>` : "", o.memo ? `<span><i>備註</i>${escapeHtml(o.memo)}</span>` : "",
     o.odate ? `<span><i>訂購</i>${fmtDate(o.odate)}</span>` : ""].join("");
   const bal = o.pay === "deposit" && !cancel && !mi.open ? (payText(o).split("・")[1] || "") : "";   // 待秤／未定價時，金額下面已經寫了，不再重複
@@ -2303,7 +2333,7 @@ function orderBodyHtml(o, i, preview){
       <div class="oc-items">${rows}</div>
       ${note ? `<div class="oc-note">${note}</div>` : ""}
       <div class="oc-sum"><div class="oc-total"><span>${mi.label}</span><b class="num${mi.none ? " tbd" : ""}">${mi.value}</b>${mi.note ? `<small>${mi.note}</small>` : ""}${bal ? `<em>${escapeHtml(bal)}</em>` : ""}</div>
-        ${cancel ? "" : `<div class="oc-payw"><span class="oc-pay p-${o.pay || "none"}">${o.pay === "full" ? "已付清" : o.pay === "deposit" ? `訂金 $${Number(o.deposit) || 0}` : "未付款"}</span>
+        ${cancel ? "" : `<div class="oc-payw"><span class="oc-pay p-${o.pay || "none"}">${o.pay === "full" ? "已付清" : o.pay === "deposit" ? `訂金 $${nt(o.deposit)}` : "未付款"}</span>
         ${o.pay !== "full" && !preview ? `<button type="button" class="link-btn" data-paid="${i}">標成已付清</button>` : ""}</div>`}</div>
     </div>`;
 }
@@ -2345,12 +2375,11 @@ function showOrders(keepScroll){
   sheet.dataset.view = "orders"; sheet.dataset.sub = "list";
   sheet.innerHTML = `<div class="list-head"><h3>訂單列表</h3><span class="lh-btns"><button type="button" class="link-btn" id="lockNow">鎖定</button><button type="button" class="x-btn" id="closeTop" aria-label="關閉訂單列表">關閉</button></span></div>
     ${all.length ? `<button type="button" class="btn ghost prep-open" id="openPrep">${ICON.list}當天備料統計</button>` : ""}
-    ${Sync.on() ? `<div class="sync-box"><span>雲端同步：<b id="syncLine">${escapeHtml(Sync.label())}</b></span>${Sync.need()
+    <div class="st-card">${Sync.on() ? `<div class="sync-box"><span>雲端同步：<b id="syncLine">${escapeHtml(Sync.label())}</b></span>${Sync.need()
         ? `<button type="button" class="link-btn" id="syncFix">輸入密碼</button>` : `<button type="button" class="link-btn" id="syncNow">立即同步</button>`}</div>`
-      : `<div class="sync-box cta"><b>開啟多支手機同步</b><br>設定一組店家密碼，所有手機的訂單就會自動同步。這支手機現有的 ${all.length} 筆訂單會一起加密上傳。
-        <button type="button" class="btn ghost small" id="enableSync">開啟同步</button></div>`}
-    ${Sync.on() ? Push.box() : ""}
-    <p class="privacy">${Sync.on() ? "訂單加密後才同步到雲端，雲端只有亂碼。" : "訂單加密存在這支手機，不會上傳。"}地址預設遮蔽。刪除的訂單 ${TRASH_DAYS} 天內可以復原。</p>
+      : `<div class="sync-box"><span><b>多支手機同步</b><br><small>未開啟・開啟後 ${all.length} 筆訂單會加密上傳</small></span>
+        <button type="button" class="push-btn" id="enableSync">開啟</button></div>`}
+    ${Sync.on() ? Push.box() : ""}</div>
     ${all.length ? `<div class="seg st-seg" id="stSeg">${ST_FILTERS.map(([k, lab]) =>
       `<button type="button" data-sf="${k}" class="${k === listFilter ? "on" : ""}">${lab}<span class="sf-n">${all.filter(o => inFilter(o, k)).length}</span></button>`).join("")}</div>` : ""}` +
     (listFilter === "today" ? todaySummary(all) : "") +
@@ -2359,6 +2388,7 @@ function showOrders(keepScroll){
       : `<p class="note">還沒有訂單。送出第一筆後，會出現在這裡。</p>`) +
     (all.length > 1 ? `<div class="actions"><button type="button" class="btn ghost" id="copyAll">${ICON.copy}複製全部訂單（地址遮蔽）</button></div>` : "") +
     `<div class="actions"><button type="button" class="btn ghost" id="closeList">關閉</button></div>` +
+    `<p class="privacy pv-end">${Sync.on() ? "訂單加密後才同步到雲端，雲端只有亂碼。" : "訂單加密存在這支手機，不會上傳。"}地址預設遮蔽。刪除的訂單 ${TRASH_DAYS} 天內可以復原。</p>` +
     `<div style="text-align:center;margin-top:8px"><button type="button" class="link-btn" id="openManage">最近刪除・備份與裝置</button>` +
     (all.length ? `<br><button type="button" class="link-btn danger" id="clearAll">清除全部訂單</button>` : "") + `</div>`;
   modal.classList.add("show");
@@ -2528,7 +2558,7 @@ function showPrep(){
   const all = Vault.orders;
   if (!prepDate) {
     // 預設：今天；今天沒單就跳到最近有單的日子
-    const today = ymd(new Date()), dates = [...new Set(all.map(o => o.date).filter(Boolean))].sort();
+    const today = ymd(twDate()), dates = [...new Set(all.map(o => o.date).filter(Boolean))].sort();
     prepDate = dates.includes(today) ? today : (dates.find(d => d >= today) || dates[dates.length - 1] || today);
   }
   const dayOrders = all.filter(o => o.date === prepDate && (!prepMk || o.market === prepMk) && o.st !== "cancel");   // 取消的不用備料
@@ -2920,7 +2950,7 @@ function setDate(v){
   chipsBox.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
 }
 ["今天", "明天", "後天"].forEach((t, i) => {
-  const d = new Date(); d.setDate(d.getDate() + i);
+  const d = twDate(); d.setDate(d.getDate() + i);
   const b = document.createElement("button"); b.type = "button"; b.dataset.v = ymd(d);
   b.textContent = `${t} ${d.getMonth() + 1}/${d.getDate()}`;
   b.onclick = () => setDate(b.dataset.v);
@@ -2931,12 +2961,12 @@ setDate("");
 /* 日曆彈出視窗 */
 let calY, calM;
 function openCal(){
-  const base = pdate.value ? new Date(pdate.value + "T00:00") : new Date();
+  const base = pdate.value ? new Date(pdate.value + "T00:00") : twDate();
   calY = base.getFullYear(); calM = base.getMonth();
   drawCal(); modal.classList.add("show");
 }
 function drawCal(){
-  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const today = twDate(); today.setHours(0, 0, 0, 0);
   const first = new Date(calY, calM, 1), days = new Date(calY, calM + 1, 0).getDate();
   const isNow = calY === today.getFullYear() && calM === today.getMonth();
   let h = `<div class="cal-head"><button type="button" id="calPrev" ${isNow ? "disabled" : ""}>‹</button>
@@ -3026,9 +3056,9 @@ function payText(o){
   if (o.pay === "full") return "已付清";
   if (o.pay === "deposit") {
     const items = o.items || [], dep = Number(o.deposit) || 0;
-    if (hasPending(items) || hasUnpriced(items)) return `訂金 $${dep}・尾款待金額確認後計算`;
+    if (hasPending(items) || hasUnpriced(items)) return `訂金 $${nt(dep)}・尾款待金額確認後計算`;
     const bal = calcTotal(items) - dep;
-    return bal >= 0 ? `訂金 $${dep}・尾款 $${bal}` : `收 $${dep}・要找客人 $${-bal}`;
+    return bal >= 0 ? `訂金 $${nt(dep)}・尾款 $${nt(bal)}` : `收 $${nt(dep)}・要找客人 $${nt(-bal)}`;
   }
   return "未付款";
 }
@@ -3077,7 +3107,7 @@ document.getElementById("marketSeg").addEventListener("click", e => {
 
 /* ===== 標題顯示今天日期 ===== */
 (function showToday(){
-  const d = new Date(), info = dayInfo(d), L = lunar(d);
+  const d = twDate(), info = dayInfo(d), L = lunar(d);
   const LM = ["", "正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "臘"];
   const lunTxt = L ? `農曆${L.leap ? "閏" : ""}${LM[L.m]}月${LUN_D[L.d]}` : "";
   const tag = info.hol || info.wor;
@@ -3088,7 +3118,7 @@ document.getElementById("marketSeg").addEventListener("click", e => {
 
 /* ===== 打字帶入：打一段字，自動填好市場、時間、客人、品項（只在這支手機上算） ===== */
 let tiText = "";
-function tiParse(){ return parseOrderText(tiText, MENU, new Date()); }
+function tiParse(){ return parseOrderText(tiText, MENU, twDate()); }
 function tiRows(r){
   const rows = [];
   const d = r.date ? `${r.date.getMonth() + 1}/${r.date.getDate()}（${WK[r.date.getDay()]}）` : "";
@@ -3219,6 +3249,7 @@ AutoUpdate.start(() => {
   if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
   if (modal.classList.contains("show")) return true;
   if (getLines().length) return true;
+  if (Sync.busy || (Sync.on() && navigator.onLine && Sync.pending())) return true;   // 正在同步或剛存的還沒傳上去：等傳完再換新版
   return ["surname", "phone", "memo", "deposit", "addr"].some(id => { const e = document.getElementById(id); return e && String(e.value || "").trim(); });
 });
 </script>

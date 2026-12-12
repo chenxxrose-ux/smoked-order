@@ -91,6 +91,9 @@ function escapeHtml(s){ return String(s ?? "").replace(/[&<>"'`]/g, c => ({ "&":
 
 /* 日期 */
 const WK = "日一二三四五六";
+/* 台灣時間：不管手機設成哪個時區，日期和時刻一律照台灣（UTC+8）。
+   回傳一個 Date，它的 getFullYear/getMonth/getDate/getHours… 讀出來就是台灣當下的值（只拿來顯示和算日期，不拿來存時間戳）。 */
+const twDate = (t = Date.now()) => { const x = new Date(t); return new Date(x.getTime() + (480 + x.getTimezoneOffset()) * 60000); };
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /* Firebase（apiKey 本來就是公開用的；保護資料的是權限規則與加密） */
