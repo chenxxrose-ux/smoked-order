@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="2026-12-13d">
+<meta name="build" content="2026-12-13e">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F2F5F3">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -224,7 +224,9 @@
   .sheet-x{position:sticky;top:0;z-index:3;float:right;margin:-6px -4px 0 12px;min-height:44px;padding:0 16px;border-radius:22px;
     background:var(--fill);font-size:15px;color:var(--ink);box-shadow:0 0 0 6px var(--paper)}
   .sheet-x:active{background:var(--fill-press)}
-  .sheet-x + h3{min-height:44px;margin-top:-6px}
+  /* 標題在最上面時：標題列整條固定，關閉鈕放在標題列右邊，捲動時不會蓋到內容 */
+  .sheet h3.sheet-hd{position:sticky;top:-14px;z-index:3;background:var(--paper);margin:-26px calc(-1 * var(--gut)) 4px;padding:20px var(--gut) 10px;min-height:44px}
+  .sheet-hd .sheet-x{position:static;float:none;flex:none;margin:0 -4px 0 auto;box-shadow:none;font-weight:400}
   .sum b{white-space:nowrap}
 
   .dlg-err{color:var(--red);font-size:13px;min-height:18px;margin:-4px 0 6px}
@@ -910,7 +912,8 @@ new MutationObserver(() => {
   const x = document.createElement("button");
   x.type = "button"; x.className = "sheet-x"; x.textContent = "關閉"; x.setAttribute("aria-label", "關閉");
   x.onclick = () => modal.classList.remove("show");
-  sheet.prepend(x);
+  const h = sheet.firstElementChild;
+  if (h.tagName === "H3") { h.classList.add("sheet-hd"); h.append(x); } else sheet.prepend(x);
 }).observe(sheet, { childList: true });
 
 const hasData = r => Object.keys(r.v || {}).length || r.note || (r.sends || []).length;
