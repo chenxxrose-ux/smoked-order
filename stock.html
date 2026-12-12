@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="2026-12-13f">
+<meta name="build" content="2026-12-13g">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F2F5F3">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -410,6 +410,53 @@
   .skip{justify-content:center;min-height:44px;font-size:12px;line-height:1.2;color:var(--sub);white-space:nowrap}
   .qbox input::placeholder,.wbox input::placeholder{color:transparent}
   .qbox .unit{min-width:28px}
+
+  /* ===== 設計規格 v2（2026-12-13）：兩頁共用的色彩、字級、圓角、按鈕、數量框 ===== */
+  :root{--ink:#242424;--sub:#62645F;--hair:#E8E6E2;--in-line:#D5D8D2;--red:#A83232;--gold:#946013;--card:#FFFFFF;--r:14px}
+  @media (max-width:340px){:root{--gut:12px}}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+  .num,.sum b,.oc-total b,.oc-it .num{font-variant-numeric:tabular-nums}
+  /* 頁首 */
+  .top{background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .top h1{font-size:22px;font-weight:700;letter-spacing:.01em}
+  .today,.today small{font-size:13px}
+  .hdr-btn{border-radius:10px;font-weight:500}
+  .sync-pill{border-radius:10px}
+  /* 按鈕四層：主要（品牌色）／次要（淡底）／文字／危險（紅字） */
+  .btn{border-radius:10px;font-weight:600;transition:background .12s}
+  .btn:active,.seg button:active,.want:active,.stepper button:active,.chips button:active{transform:none}
+  .btn.ghost{font-weight:500}
+  .btn.small{border-radius:10px}
+  .btn.line{background:#007F3B}
+  .btn.line:active{background:#006B32}
+  .link-btn{text-decoration:none;color:var(--soy);font-weight:500;padding:0 8px}
+  .link-btn.danger,.del-btn{color:var(--red)}
+  .sheet-x,.x-btn,.tbtn,.push-btn{border-radius:10px}
+  .chips button{border-radius:10px}
+  .want{border-radius:8px}
+  .seg{border-radius:10px}
+  .seg button{border-radius:8px}
+  .seg button.on{font-weight:600}
+  /* 狀態標籤：小圓角 6px */
+  .oc-mk,.oc-pay,.wtag,.push-on,.tab-n{border-radius:6px}
+  /* 彈窗：上方 20px 圓角、標題 20px 粗體、確認／取消 48px */
+  .sheet{border-radius:20px 20px 0 0}
+  .sheet h3{font-size:20px;font-weight:700}
+  .sheet .actions .btn{min-height:48px}
+  .dlg-box{border-radius:14px}
+  .toast{border-radius:10px}
+  /* 底部工具列：白底、上方細線、不用模糊與陰影 */
+  .bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;border-top:1px solid var(--hair);padding-left:var(--gut);padding-right:var(--gut)}
+  .sum b{font-size:26px;font-weight:700}
+
+  /* 剩貨頁：墨綠 */
+  :root{--paper:#F3F5F2;--fill:#E8EDE8;--fill-press:#DCE3DC;--soy:#305B4D;--soy-press:#24463B;--soy-tint:#E0EBE4;--in-line:#D5D8D2}
+  .qbox input,.wbox input{border-radius:8px;font-size:18px;font-weight:600;box-shadow:inset 0 0 0 1px var(--in-line)}
+  .qbox input{width:76px}
+  .qbox.on input,.wbox.on input{background:var(--soy-tint);box-shadow:inset 0 0 0 1.5px var(--soy);color:var(--soy)}
+  .qbox input:focus,.wbox input:focus{box-shadow:inset 0 0 0 2px var(--soy)}
+  .no-mk .qbox input,.no-mk .wbox input{background:var(--fill);box-shadow:none}
+  @media (max-width:360px){ .qbox input{width:68px} }
 </style>
 </head>
 <body>
