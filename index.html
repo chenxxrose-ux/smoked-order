@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="2026-12-13a">
+<meta name="build" content="2026-12-13b">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F7F6F3">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -462,6 +462,61 @@
   #openN{color:#8A5A00}
   .rows .row.tnote{border-top:0;padding-top:0;min-height:0}
   .rows .row.tnote span:last-child{font-size:13px;color:#8A5A00;text-align:right}
+
+  /* ===== 訂單卡片 ===== */
+  .num{font-variant-numeric:tabular-nums}
+  .order{padding:14px 14px 6px}
+  .oc-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .oc-when{display:flex;align-items:baseline;gap:8px;min-width:0}
+  .oc-when b{font-size:19px;font-weight:600;letter-spacing:.2px}
+  .oc-when span{font-size:15px;color:var(--sub)}
+  .oc-mk{flex:none;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--fill);color:var(--ink)}
+  .oc-mk.m-ma{background:#FBF1D6;color:#6E5100}
+  .oc-mk.m-ba{background:#E3F1E7;color:#2E6B44}
+  .oc-mk.m-del{background:var(--soy-tint);color:var(--soy)}
+  .oc-mk.m-early{background:#E6EEF6;color:#2D5B85}
+  .oc-who{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;margin-top:4px}
+  .oc-who b{font-size:17px;font-weight:600}
+  .oc-tel{display:inline-flex;align-items:center;min-height:40px;font-size:16px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:4px}
+  .oc-dim{font-size:14px;color:var(--sub)}
+  .oc-addr{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--sub)}
+  .oc-addr span{min-width:0;overflow-wrap:anywhere}
+  .oc-addr .link-btn{margin-left:auto;flex:none;color:var(--soy);display:inline-flex;align-items:center}
+  .oc-items{margin-top:8px;padding-top:6px;border-top:1px solid var(--hair)}
+  .oc-it{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0;font-size:16px;line-height:1.35}
+  .oc-it span:first-child{min-width:0;overflow-wrap:anywhere}
+  .oc-it .num{flex:none;text-align:right}
+  .oc-it .o-w{color:#8A5A00;font-size:14px}
+  .oc-it .o-u{color:#B3261E;font-size:14px}
+  .oc-note{display:flex;flex-direction:column;gap:3px;margin-top:4px;font-size:14px;color:var(--ink);line-height:1.45}
+  .oc-note i{font-style:normal;color:var(--sub);margin-right:8px}
+  .oc-sum{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 12px;margin-top:8px;padding-top:10px;border-top:1px solid var(--hair)}
+  .oc-total span{display:block;font-size:13px;color:var(--sub)}
+  .oc-total b{font-size:21px;font-weight:600;line-height:1.2}
+  .oc-total b.tbd{font-size:17px;color:#8A5A00}
+  .oc-total small{display:block;font-size:12px;color:#8A5A00;margin-top:2px}
+  .oc-payw{display:flex;flex-direction:column;align-items:flex-end;gap:0;margin-left:auto}
+  .oc-pay{font-size:13px;font-weight:600;padding:5px 10px;border-radius:8px;background:var(--fill);color:var(--ink);text-align:right}
+  .oc-pay.p-full{background:#E3F1E7;color:#2E6B44}
+  .oc-pay.p-deposit{background:#FBF1DE;color:#6B4A00}
+  .oc-pay.p-none{background:#F6E4E2;color:#9A2A2A}
+  .oc-payw .link-btn{min-height:40px;margin-bottom:-8px;font-size:13px}
+  .oc-act{display:grid;gap:8px;margin-top:12px}
+  .oc-act.two{grid-template-columns:1fr 1fr}
+  .oc-act .btn{width:100%;margin:0}
+  .order .st-done{background:#2E6B44;color:#fff}
+  .order .st-done:active{background:#245636}
+  .st-tag .st-l{white-space:nowrap}
+  .st-tag small{min-width:0}
+  .st-tag .link-btn{white-space:nowrap;flex:none}
+  .oc-more summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;font-size:14px;color:var(--sub);cursor:pointer}
+  .oc-more summary::-webkit-details-marker{display:none}
+  .oc-more summary::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);margin-left:4px}
+  .oc-more[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
+  .oc-more .order-tools{padding:2px 0 8px;margin:0}
+  .order.st-cancel .oc-body{opacity:.55}
+  .order.st-cancel .oc-items{text-decoration:line-through}
+  .order.st-picked .oc-body,.order.st-delivered .oc-body{opacity:.8}
   @media (prefers-reduced-motion:reduce){ *{transition:none!important;scroll-behavior:auto!important} }
 </style>
 </head>
@@ -1852,7 +1907,7 @@ document.getElementById("titleSeg").addEventListener("click", e => {
   if (cleanSurname(document.getElementById("surname").value)) showErr("nameErr", false, "surname");
 });
 /* 姓氏只留文字，去掉符號、空白、數字 */
-function cleanSurname(v){ return String(v || "").replace(/<[^>]*>?/g, "").replace(/[^\p{L}]/gu, "").slice(0, 4); }
+function cleanSurname(v){ return String(v || "").replace(/<[^>]*>?/g, "").replace(/[^\p{L}]/gu, "").replace(/(.)(小姐|先生)$/u, "$1").slice(0, 4); }
 
 /* 檢查表單：錯誤都顯示在欄位旁，並捲到第一個錯誤 */
 const $id = id => document.getElementById(id);
@@ -1970,6 +2025,9 @@ document.getElementById("submitBtn").onclick = async () => {
       });
       order.total = calcTotal(order.items);
     }
+    const dup = !base && order.phone && (Vault.orders || []).find(x => x.id !== order.id && x.phone === order.phone && x.date === order.date && x.st !== "cancel");
+    if (dup && !(await askConfirm({ title: "這位客人當天已經有一筆訂單", ok: "還是要新增", cancel: "先不要",
+      msg: `${dup.name}・${fmtDate(dup.date)}${dup.ptime ? " " + dup.ptime : ""}・${(dup.items || []).length} 項\n確定不是重複輸入嗎？` }))) return;
     if (!Vault.supported()) { showSaveResult(order, "nosupport"); return; }
     if (!Vault.exists()) {
       const legacy = Vault.legacy();
@@ -2199,6 +2257,56 @@ async function autoDone(){
 setInterval(() => { if (!document.hidden) autoDone(); }, 5 * 60 * 1000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) autoDone(); });
 
+/* 訂單列表的一張卡：先看取貨時間、客人、市場，再看品項、金額、付款 */
+const MK_CLS = { "媽媽市場": "m-ma", "爸爸市場": "m-ba", "外送": "m-del", "早市": "m-early" };
+const fmtPhone = p => String(p || "").replace(/^(\d{4})(\d{3})(\d{3})$/, "$1 $2 $3");
+function itemName(l){
+  let t = String(l.short || l.item || "").replace(/ 約\$\d+/, "");
+  if (l.kind === "amount" && l.sub !== null && l.sub !== undefined) t = t.replace(/ \$\d+$/, "");   // 「豬耳朵 $200」金額已在右邊
+  return t;
+}
+function orderCardHtml(o, i){
+  const items = o.items || [], mi = moneyInfo(items), cancel = o.st === "cancel", wait = hasPending(items) && !o.st;
+  const rows = items.map(l => `<div class="oc-it"><span>${escapeHtml(itemName(l))}</span>${l.sub === null || l.sub === undefined
+    ? `<span class="num ${l.weigh ? "o-w" : "o-u"}">${l.weigh ? "待秤" : "未定價"}</span>` : `<span class="num">$${l.sub}</span>`}</div>`).join("");
+  const note = [o.prep ? `<span><i>處理</i>${escapeHtml(prepText(o.prep))}</span>` : "", o.memo ? `<span><i>備註</i>${escapeHtml(o.memo)}</span>` : ""].join("");
+  const weighBtn = hasPending(items) && !cancel ? `<button type="button" class="btn small weigh-btn" data-weigh="${i}">${ICON.scale}補秤重金額</button>` : "";
+  const doneBtn = o.st ? "" : `<button type="button" class="btn small st-done" data-st="${i}" data-v="${o.market === "外送" ? "delivered" : "picked"}">${ICON.check}${o.market === "外送" ? "已送達" : "已取貨"}</button>`;
+  return `<div class="order${wait ? " pending" : ""}${o.st ? " st-" + o.st : ""}">
+    ${o.st ? `<div class="st-tag"><span class="st-l">${cancel ? "✕" : "✓"} ${stLabel({ st: o.st })}</span><small>${o.auto ? "自動完成・" : ""}${o.stAt ? when(o.stAt) : ""}</small>
+      <button type="button" class="link-btn" data-st="${i}" data-v="">改回待處理</button></div>` : ""}
+    ${cancel && o.refund ? `<div class="refund-box">已收 $${paidOf(o)}・<b class="rf-${o.refund}">${REFUND[o.refund]}</b>
+      ${o.refund === "todo" ? `<span><button type="button" class="link-btn" data-rf="${i}" data-v="done">已退款</button>
+        <button type="button" class="link-btn" data-rf="${i}" data-v="none">不退款</button></span>`
+        : `<button type="button" class="link-btn" data-rf="${i}" data-v="todo">改回待退款</button>`}</div>` : ""}
+    ${o.cf ? `<div class="pend-tag cf-tag">兩支手機同時修改了這筆，請確認<button type="button" class="link-btn" data-cf="${i}">比較版本</button></div>` : ""}
+    <div class="oc-body">
+      <div class="oc-head"><div class="oc-when">${o.date ? `<b>${fmtDate(o.date)}</b>${o.ptime ? `<b class="num">${escapeHtml(o.ptime)}</b>` : `<span>時間未定</span>`}` : `<span>取貨日未定</span>`}</div>
+        ${o.market ? `<span class="oc-mk ${MK_CLS[o.market] || ""}">${escapeHtml(o.market)}</span>` : ""}</div>
+      <div class="oc-who"><b>${escapeHtml(o.name || "客人")}</b>${o.phone ? `<a class="oc-tel num" href="tel:${escapeHtml(o.phone)}">${escapeHtml(fmtPhone(o.phone))}</a>` : o.walk ? "" : `<span class="oc-dim">電話未留</span>`}</div>
+      ${o.addr ? `<div class="oc-addr"><span data-ad="${i}">${escapeHtml(maskAddr(o.addr))}</span><a class="link-btn" data-nav="${i}" target="_blank" rel="noopener noreferrer">導航</a></div>` : ""}
+      <div class="oc-items">${rows}</div>
+      ${note ? `<div class="oc-note">${note}</div>` : ""}
+      <div class="oc-sum"><div class="oc-total"><span>${mi.label}</span><b class="num${mi.none ? " tbd" : ""}">${mi.value}</b>${mi.note ? `<small>${mi.note}</small>` : ""}</div>
+        ${cancel ? "" : `<div class="oc-payw"><span class="oc-pay p-${o.pay || "none"}">${escapeHtml(payText(o))}</span>
+        ${o.pay !== "full" ? `<button type="button" class="link-btn" data-paid="${i}">標成已付清</button>` : ""}</div>`}</div>
+    </div>
+    ${weighBtn || doneBtn ? `<div class="oc-act${weighBtn && doneBtn ? " two" : ""}">${weighBtn}${doneBtn}</div>` : ""}
+    <div class="order-btns three">
+      <button type="button" class="btn share small" data-share="${i}">${ICON.share}分享</button>
+      <button type="button" class="btn ghost small" data-img="${i}">小卡圖片</button>
+      <button type="button" class="btn ghost small" data-edit="${i}">${ICON.edit}修改</button></div>
+    <details class="oc-more"><summary>更多操作</summary><div class="order-tools">
+      <button type="button" class="link-btn" data-copy="${i}">複製文字</button>
+      ${items.some(l => l.weigh) && !hasPending(items) && !cancel ? `<button type="button" class="link-btn" data-weigh="${i}">修改秤重金額</button>` : ""}
+      ${o.addr ? `<button type="button" class="link-btn" data-reveal="${i}">顯示完整地址</button>
+      <button type="button" class="link-btn" data-fullshare="${i}">含地址分享</button>` : ""}
+      ${Sync.on() ? `<button type="button" class="link-btn" data-revs="${i}">歷史版本</button>` : ""}
+      ${o.st ? "" : `<button type="button" class="link-btn" data-st="${i}" data-v="cancel">取消訂單</button>`}
+      <button type="button" class="del-btn" data-del="${i}">刪除</button></div></details>
+  </div>`;
+}
+
 function showOrders(keepScroll){
   if (!Vault.orders) { openOrders(); return; }
   armIdle();
@@ -2212,38 +2320,14 @@ function showOrders(keepScroll){
       : `<div class="sync-box cta"><b>開啟多支手機同步</b><br>設定一組店家密碼，所有手機的訂單就會自動同步。這支手機現有的 ${all.length} 筆訂單會一起加密上傳。
         <button type="button" class="btn" id="enableSync">開啟同步</button></div>`}
     ${Sync.on() ? Push.box() : ""}
-    <p class="privacy">${Sync.on() ? "訂單加密後才同步到雲端，雲端只有亂碼。" : "訂單加密存在這支手機，不會上傳。"}電話預設遮蔽。刪除的訂單 ${TRASH_DAYS} 天內可以復原。</p>
+    <p class="privacy">${Sync.on() ? "訂單加密後才同步到雲端，雲端只有亂碼。" : "訂單加密存在這支手機，不會上傳。"}地址預設遮蔽。刪除的訂單 ${TRASH_DAYS} 天內可以復原。</p>
     ${all.length ? `<div class="seg st-seg" id="stSeg">${ST_FILTERS.map(([k, lab]) =>
       `<button type="button" data-sf="${k}" class="${k === listFilter ? "on" : ""}">${lab} ${all.filter(o => inFilter(o, k)).length}</button>`).join("")}</div>` : ""}` +
     (listFilter === "today" ? todaySummary(all) : "") +
     (all.length ? (all.some(o => inFilter(o, listFilter)) ? "" : `<p class="note">${listFilter === "today" ? "今天沒有要取貨的訂單。" : "這裡沒有訂單。"}</p>`) +
-    listOrder(all, listFilter).map(i => (o => !inFilter(o, listFilter) ? "" : `<div class="order${hasPending(o.items) && !o.st ? " pending" : ""}${o.st ? " st-" + o.st : ""}">
-      ${o.st ? `<div class="st-tag">${o.st === "cancel" ? "✕" : "✓"} ${stLabel(o)}${o.stAt ? `<small>${when(o.stAt)}</small>` : ""}
-        <button type="button" class="link-btn" data-st="${i}" data-v="">改回待處理</button></div>` : ""}
-      ${o.st === "cancel" && o.refund ? `<div class="refund-box">已收 $${paidOf(o)}・<b class="rf-${o.refund}">${REFUND[o.refund]}</b>
-        ${o.refund === "todo" ? `<span><button type="button" class="link-btn" data-rf="${i}" data-v="done">已退款</button>
-          <button type="button" class="link-btn" data-rf="${i}" data-v="none">不退款</button></span>`
-          : `<button type="button" class="link-btn" data-rf="${i}" data-v="todo">改回待退款</button>`}</div>` : ""}
-      ${o.cf ? `<div class="pend-tag cf-tag">兩支手機同時修改了這筆，請確認<button type="button" class="link-btn" data-cf="${i}">比較版本</button></div>` : ""}
-      ${hasPending(o.items) && o.st !== "cancel" ? `<div class="pend-tag">${ICON.scale}有秤重品項還沒補金額</div>` : ""}
-      <pre class="preview" data-pv="${i}"></pre>
-      ${o.items.some(l => l.weigh) && o.st !== "cancel" ? `<button type="button" class="btn small weigh-btn" data-weigh="${i}">${ICON.scale}補秤重金額</button>` : ""}
-      ${o.st ? "" : `<button type="button" class="btn small st-done" data-st="${i}" data-v="${o.market === "外送" ? "delivered" : "picked"}">${ICON.check}${o.market === "外送" ? "已送達" : "已取貨"}</button>`}
-      <div class="order-btns three">
-        <button type="button" class="btn share small" data-share="${i}">${ICON.share}分享這筆</button>
-        <button type="button" class="btn ghost small" data-img="${i}">小卡圖片</button>
-        <button type="button" class="btn ghost small" data-edit="${i}">${ICON.edit}修改</button></div>
-      <div class="order-tools">
-        <button type="button" class="link-btn" data-copy="${i}">複製</button>
-        ${o.addr ? `<button type="button" class="link-btn" data-reveal="${i}">顯示完整地址</button>
-        <button type="button" class="link-btn" data-fullshare="${i}">含地址分享</button>` : ""}
-        ${Sync.on() ? `<button type="button" class="link-btn" data-revs="${i}">歷史版本</button>` : ""}
-        ${o.addr ? `<a class="link-btn" data-nav="${i}" target="_blank" rel="noopener noreferrer">導航</a>` : ""}
-        ${o.st !== "cancel" && o.pay !== "full" ? `<button type="button" class="link-btn" data-paid="${i}">標成已付清</button>` : ""}
-        ${o.st ? "" : `<button type="button" class="link-btn" data-st="${i}" data-v="cancel">取消訂單</button>`}
-        <button type="button" class="del-btn" data-del="${i}">刪除</button></div></div>`)(all[i])).join("")
+    listOrder(all, listFilter).map(i => !inFilter(all[i], listFilter) ? "" : orderCardHtml(all[i], i)).join("")
       : `<p class="note">還沒有訂單。送出第一筆後，會出現在這裡。</p>`) +
-    (all.length > 1 ? `<div class="actions"><button type="button" class="btn ghost" id="copyAll">${ICON.copy}複製全部訂單（電話遮蔽）</button></div>` : "") +
+    (all.length > 1 ? `<div class="actions"><button type="button" class="btn ghost" id="copyAll">${ICON.copy}複製全部訂單（地址遮蔽）</button></div>` : "") +
     `<div class="actions"><button type="button" class="btn ghost" id="closeList">關閉</button></div>` +
     `<div style="text-align:center;margin-top:8px"><button type="button" class="link-btn" id="openManage">最近刪除・備份與裝置</button>` +
     (all.length ? `<br><button type="button" class="link-btn danger" id="clearAll">清除全部訂單</button>` : "") + `</div>`;
@@ -2280,12 +2364,13 @@ function showOrders(keepScroll){
   sheet.querySelectorAll("[data-reveal]").forEach(b => {
     let timer = null;
     b.onclick = async () => {
-      const i = b.dataset.reveal, pre = sheet.querySelector(`[data-pv="${i}"]`), showing = b.dataset.on === "1";
+      const i = b.dataset.reveal, ad = sheet.querySelector(`[data-ad="${i}"]`), showing = b.dataset.on === "1";
       clearTimeout(timer);
-      if (showing) { pre.textContent = buildText(all[i]); b.textContent = "顯示完整地址"; b.dataset.on = ""; return; }
-      if (!(await phoneGate("reveal")) || !pre.isConnected) return;
-      pre.textContent = buildText(all[i], { fullPhone: true }); b.textContent = "隱藏地址"; b.dataset.on = "1";
-      timer = setTimeout(() => { if (pre.isConnected) { pre.textContent = buildText(all[i]); b.textContent = "顯示完整地址"; b.dataset.on = ""; } }, 20000);
+      const hide = () => { ad.textContent = maskAddr(all[i].addr); b.textContent = "顯示完整地址"; b.dataset.on = ""; };
+      if (showing) { hide(); return; }
+      if (!(await phoneGate("reveal")) || !ad.isConnected) return;
+      ad.textContent = all[i].addr; b.textContent = "隱藏地址"; b.dataset.on = "1";
+      timer = setTimeout(() => { if (ad.isConnected) hide(); }, 20000);
     };
   });
   sheet.querySelectorAll("[data-fullshare]").forEach(b => b.onclick = async () => {
