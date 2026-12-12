@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
+<meta name="build" content="2026-12-13a">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F7F6F3">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,7 +11,7 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fodibhcjitnrgpvqttky.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fodibhcjitnrgpvqttky.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>煙燻滷味訂購</title>
 <style>
@@ -568,7 +569,7 @@
 <div class="dlg" id="dlg"><div class="dlg-box" id="dlgBox" role="dialog" aria-modal="true"></div></div>
 
 <script src="shared.js?v=9"></script>
-<script src="core.js?v=12"></script>
+<script src="core.js?v=13"></script>
 <script src="parse.js?v=6"></script>
 <script>
 /* core.js 是訂購頁和剩貨頁共用的程式，沒有載入就停止，避免動到資料 */
@@ -1162,6 +1163,7 @@ const Vault = {
   async verify(pin){ const m = this.meta(); return !!(m && typeof pin === "string" && await Backup.keys(m, pin)); },
   async reload(){
     if (!this.keys) return;
+    autoDoneSoon();
     const list = [], trash = [];
     for (const rec of this.records()) {
       try { const o = await this.open(rec); if (rec.del) trash.push({ o, del: rec.del }); else list.push(o); } catch (e) {}
@@ -1320,7 +1322,7 @@ const Vault = {
 /* 兩支手機同時改了同一筆訂單：逐欄三方比較（B 共同上一版、L 這支手機、R 雲端先同步的），不看手機時間。
    兩邊改了同一個地方而且不同 → 先用雲端的版本，這支手機的版本放在 cf.alt，列表會提示讓使用者選擇。 */
 const ORDER_FIELD = { name: "客人", surname: "姓氏", title: "稱謂", phone: "電話", addr: "地址", date: "取貨日期", ptime: "取貨時間", market: "市場", memo: "備註",
-  prep: "處理方式", pay: "付款", deposit: "訂金", items: "品項", odate: "訂購日", st: "狀態", stAt: "狀態時間", refund: "退款", refundAt: "退款時間" };
+  prep: "處理方式", pay: "付款", deposit: "訂金", items: "品項", odate: "訂購日", st: "狀態", stAt: "狀態時間", refund: "退款", refundAt: "退款時間", auto: "自動完成", holdAt: "改回待處理時間" };
 function mergeOrder3(B, L, R){
   const out = {}, cf = [];
   const keys = new Set([...Object.keys(L), ...Object.keys(R), ...(B ? Object.keys(B) : [])]);
@@ -2124,7 +2126,7 @@ function todaySummary(all){
     <div><b>${pend}</b><span>待秤重</span></div><div><b>${next || "—"}</b><span>最早取貨</span></div></div>`;
 }
 const stGroup = o => o.st === "cancel" ? "cancel" : o.st ? "done" : "open";
-const stLabel = o => ({ picked: "已取貨", delivered: "已送達", cancel: "已取消" })[o.st] || "";
+const stLabel = o => (({ picked: "已取貨", delivered: "已送達", cancel: "已取消" })[o.st] || "") + (o.st && o.auto ? "（自動完成）" : "");
 const REFUND = { todo: "待退款", done: "已退款", none: "不退款" };
 async function setStatus(o, v, btn){
   if (!o) return;
@@ -2142,6 +2144,8 @@ async function setStatus(o, v, btn){
   }
   if (btn) btn.disabled = true;
   const n = { ...o, st: v || "", stAt: v ? Date.now() : 0 };
+  delete n.auto;
+  if (!v) n.holdAt = Date.now();
   if (v === "cancel" && paid) { n.refund = "todo"; n.refundAt = 0; }
   if (!v) { delete n.st; delete n.stAt; delete n.refund; delete n.refundAt; }   // 改回待處理：備料統計重新計入
   try { await Vault.put(n); }
@@ -2160,6 +2164,40 @@ async function setPaid(o){
   catch (e) { toast("沒有存成功，請再試一次", true); return; }
   toast("已標成「已付清」"); showOrders(true);
 }
+
+/* ===== 訂單自動完成 =====
+   預定取貨時間過了 48 小時還是「待處理」→ 自動標成已取貨／已送達，並註明「自動完成」。
+   ・沒選取貨時間：以取貨當天 23:59 起算；沒有取貨日期的不處理；已取消、已完成的不處理
+   ・只改狀態，不動付款、訂金、尾款、秤重金額
+   ・手動改回待處理後，從改回的時間再等 48 小時才會再自動完成
+   ・一律用台灣時間；網頁關著時不會跑，下次任何一支手機打開就補做並同步給其他手機
+   ・完成時間記成「到期的那一刻」，兩支手機同時補做結果也一樣，不會互相衝突 */
+const AUTO_MS = 48 * 60 * 60 * 1000;
+function pickupAt(o){
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(o.date || "")) return 0;
+  const m = /^(\d{1,2}):(\d{2})$/.exec(o.ptime || "");
+  return Date.parse(`${o.date}T${m ? m[1].padStart(2, "0") + ":" + m[2] : "23:59"}:00+08:00`) || 0;
+}
+function autoDueAt(o){ const p = pickupAt(o); return p ? Math.max(p, o.holdAt || 0) + AUTO_MS : 0; }
+let autoBusy = false, autoTimer = null;
+function autoDoneSoon(){ clearTimeout(autoTimer); autoTimer = setTimeout(autoDone, 50); }
+async function autoDone(){
+  if (autoBusy || !Vault.orders) return 0;
+  autoBusy = true; let n = 0;
+  try {
+    const now = Date.now();
+    for (const o of Vault.orders.slice()) {
+      if (o.st) continue;
+      const due = autoDueAt(o);
+      if (!due || due > now) continue;   // 上線前就逾期的也一起處理（店家 12/13 決定）
+      try { await Vault.put({ ...o, st: o.market === "外送" ? "delivered" : "picked", stAt: due, auto: 1 }); n++; } catch (e) {}
+    }
+  } finally { autoBusy = false; }
+  if (n && modal.classList.contains("show") && sheet.dataset.view === "orders" && sheet.dataset.sub === "list") showOrders(true);
+  return n;
+}
+setInterval(() => { if (!document.hidden) autoDone(); }, 5 * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) autoDone(); });
 
 function showOrders(keepScroll){
   if (!Vault.orders) { openOrders(); return; }
@@ -3060,6 +3098,13 @@ if (/[?&]today\b/.test(location.search)) {
   history.replaceState(null, "", location.pathname);
   setTimeout(openOrders, 300);
 }
+AutoUpdate.start(() => {
+  const a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+  if (modal.classList.contains("show")) return true;
+  if (getLines().length) return true;
+  return ["surname", "phone", "memo", "deposit", "addr"].some(id => { const e = document.getElementById(id); return e && String(e.value || "").trim(); });
+});
 </script>
 </body>
 </html>
