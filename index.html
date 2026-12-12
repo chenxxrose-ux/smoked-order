@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="2026-12-13f">
+<meta name="build" content="2026-12-13g">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F7F6F3">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -560,6 +560,85 @@
   .order.pv{padding:14px;margin-bottom:12px}
   .oc-head .oc-mk{margin-left:auto}
   @media (prefers-reduced-motion:reduce){ *{transition:none!important;scroll-behavior:auto!important} }
+
+  /* ===== 設計規格 v2（2026-12-13）：兩頁共用的色彩、字級、圓角、按鈕、數量框 ===== */
+  :root{--ink:#242424;--sub:#62645F;--hair:#E8E6E2;--in-line:#D5D8D2;--red:#A83232;--gold:#946013;--card:#FFFFFF;--r:14px}
+  @media (max-width:340px){:root{--gut:12px}}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+  .num,.sum b,.oc-total b,.oc-it .num{font-variant-numeric:tabular-nums}
+  /* 頁首 */
+  .top{background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .top h1{font-size:22px;font-weight:700;letter-spacing:.01em}
+  .today,.today small{font-size:13px}
+  .hdr-btn{border-radius:10px;font-weight:500}
+  .sync-pill{border-radius:10px}
+  /* 按鈕四層：主要（品牌色）／次要（淡底）／文字／危險（紅字） */
+  .btn{border-radius:10px;font-weight:600;transition:background .12s}
+  .btn:active,.seg button:active,.want:active,.stepper button:active,.chips button:active{transform:none}
+  .btn.ghost{font-weight:500}
+  .btn.small{border-radius:10px}
+  .btn.line{background:#007F3B}
+  .btn.line:active{background:#006B32}
+  .link-btn{text-decoration:none;color:var(--soy);font-weight:500;padding:0 8px}
+  .link-btn.danger,.del-btn{color:var(--red)}
+  .sheet-x,.x-btn,.tbtn,.push-btn{border-radius:10px}
+  .chips button{border-radius:10px}
+  .want{border-radius:8px}
+  .seg{border-radius:10px}
+  .seg button{border-radius:8px}
+  .seg button.on{font-weight:600}
+  /* 狀態標籤：小圓角 6px */
+  .oc-mk,.oc-pay,.wtag,.push-on,.tab-n{border-radius:6px}
+  /* 彈窗：上方 20px 圓角、標題 20px 粗體、確認／取消 48px */
+  .sheet{border-radius:20px 20px 0 0}
+  .sheet h3{font-size:20px;font-weight:700}
+  .sheet .actions .btn{min-height:48px}
+  .dlg-box{border-radius:14px}
+  .toast{border-radius:10px}
+  /* 底部工具列：白底、上方細線、不用模糊與陰影 */
+  .bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;border-top:1px solid var(--hair);padding-left:var(--gut);padding-right:var(--gut)}
+  .sum b{font-size:26px;font-weight:700}
+
+  /* 訂購頁：酒紅 */
+  :root{--paper:#F7F5F2;--fill:#F0ECE7;--fill-press:#E5E0D9;--soy:#801F29;--soy-press:#661820;--soy-tint:#F5E5E7}
+  /* 區塊標題 17px／600 */
+  .sec{margin:18px 2px 8px;font-size:17px;font-weight:600;color:var(--ink)}
+  .sec span{font-size:14px;color:var(--sub)}
+  /* 打字帶入：64px 單一入口，左邊淡酒紅圖示區 */
+  .typein{min-height:64px;padding:10px 12px 10px 10px;margin-top:12px;border-radius:14px}
+  .typein .ic{width:44px;height:44px;padding:11px;border-radius:10px;background:var(--soy-tint);color:var(--soy);box-sizing:border-box;stroke-width:1.9}
+  .typein .go{width:20px;height:20px;padding:0;background:none;color:var(--sub)}
+  /* 商品清單：名稱 16/500、規格 14/400；數量框 8px 圓角、細邊框 */
+  .it-name{font-size:16px;font-weight:500}
+  .it-sub,.grp .it-sub{font-size:14px;font-weight:400}
+  .grp .it-sub .spec{font-weight:400}
+  .it{min-height:52px}
+  .grp .it{min-height:48px}
+  .stepper.typed input.q{width:76px;border-radius:8px;font-size:18px;font-weight:600;box-shadow:inset 0 0 0 1px var(--in-line)}
+  .stepper.typed input.q:not(:placeholder-shown){color:var(--ink)}
+  .stepper.typed.on input.q{background:var(--soy-tint);color:var(--soy);box-shadow:inset 0 0 0 1.5px var(--soy)}
+  .stepper.typed input.q:focus{box-shadow:inset 0 0 0 2px var(--soy)}
+  .it.one .want,.want{width:76px;min-width:76px}
+  .pin{border-radius:8px;background:var(--card);box-shadow:inset 0 0 0 1px var(--in-line)}
+  /* 未設單價提醒：低高度提示列 */
+  .unp{color:var(--gold)}
+  .unp button{color:var(--gold);text-decoration:none}
+  /* 通知條圖示 */
+  .news-bar .news-ic{display:inline-flex}
+  .news-bar .news-ic .ic{width:18px;height:18px}
+  /* 訂單卡：姓名 18/600、電話 14 次要、總額 26/700 */
+  .order{padding:14px;margin-bottom:12px}
+  .oc-who b{font-size:18px;font-weight:600}
+  .oc-tel{font-size:15px;color:var(--sub);text-decoration:none}
+  .oc-total b{font-size:26px;font-weight:700}
+  .st-tag{border-radius:8px}
+  @media (max-width:360px){ .stepper.typed input.q,.it.one .want,.want{width:68px;min-width:68px} }
+  .jump button{border-radius:10px}
+  /* 設定單價：看起來一樣小，實際可按範圍往上下延伸到 44px（不撐高列） */
+  .pr:not(:empty){position:relative}
+  .pr:not(:empty)::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;margin-top:-22px}
+  .it-sub .spec,.grp .it-sub .spec{font-size:15px;font-weight:400;color:var(--ink)}
+  .grp-name{font-size:16px;font-weight:500}
 </style>
 </head>
 <body>
@@ -573,7 +652,7 @@
   </div>
 </header>
 
-<button type="button" class="news-bar" id="newsBar" hidden><span class="news-ic">🔔</span><span id="newsTxt"></span><span class="news-go">查看</span></button>
+<button type="button" class="news-bar" id="newsBar" hidden><span class="news-ic"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span id="newsTxt"></span><span class="news-go">查看</span></button>
 <div class="net-bar" id="netBar" hidden>目前離線：可以繼續接單，訂單先存在這支手機，有網路後自動同步</div>
 <div class="edit-bar" id="editBar" hidden>正在修改 <b id="editName"></b> 的訂單 <button type="button" class="link-btn" id="cancelEdit">取消修改</button></div>
 <main>
