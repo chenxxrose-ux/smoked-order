@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="2026-12-13e">
+<meta name="build" content="2026-12-13f">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F2F5F3">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -225,7 +225,7 @@
     background:var(--fill);font-size:15px;color:var(--ink);box-shadow:0 0 0 6px var(--paper)}
   .sheet-x:active{background:var(--fill-press)}
   /* 標題在最上面時：標題列整條固定，關閉鈕放在標題列右邊，捲動時不會蓋到內容 */
-  .sheet h3.sheet-hd{position:sticky;top:-14px;z-index:3;background:var(--paper);margin:-26px calc(-1 * var(--gut)) 4px;padding:20px var(--gut) 10px;min-height:44px}
+  .sheet h3.sheet-hd{position:sticky;top:-26px;z-index:3;background:var(--paper);margin:-26px calc(-1 * var(--gut)) 4px;padding:20px var(--gut) 10px;min-height:44px}
   .sheet-hd .sheet-x{position:static;float:none;flex:none;margin:0 -4px 0 auto;box-shadow:none;font-weight:400}
   .sum b{white-space:nowrap}
 
@@ -382,6 +382,12 @@
   .wbox input{width:84px;height:44px;border:none;border-radius:10px;background:var(--fill);font-size:17px;text-align:center;outline:none}
   .wbox input:focus{background:var(--soy-tint)}
   .wbox.on input{font-weight:600}
+  /* 數量格狀態（兩頁同一套）：空白可填＝白底灰框；打字中＝主色粗框；有數量＝淡主色底＋主色框；0＝黑字一般框；還沒選市場＝灰底無框（不能填） */
+  .qbox input,.wbox input{background:var(--card);box-shadow:inset 0 0 0 1px #C9CFCB}
+  .qbox input::placeholder,.wbox input::placeholder{color:transparent}
+  .qbox input:focus,.wbox input:focus{background:var(--card);box-shadow:inset 0 0 0 2px var(--soy)}
+  .qbox.on input,.wbox.on input{background:var(--soy-tint);box-shadow:inset 0 0 0 1.5px var(--soy);color:var(--soy);font-weight:700}
+  .no-mk .qbox input,.no-mk .wbox input{background:var(--fill);box-shadow:none}
   .datebar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border-radius:var(--r);padding:4px;margin:12px 0 10px}
   .datebar button{width:44px;height:44px;border-radius:12px;font-size:22px}
   .datebar button:active{background:var(--fill-press)}
@@ -393,7 +399,8 @@
 
   /* ===== 排版整理（2026-11-06） ===== */
   .sortbar,.sort-hint{display:none}
-  .tools{display:flex;justify-content:flex-end;gap:6px;margin:14px 4px 0}
+  .tools{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:14px 4px 0}
+  .tools-l{margin-right:auto;font-size:14px;color:var(--sub)}
   .tbtn{min-height:44px;padding:0 14px;border-radius:22px;background:var(--card);border:1px solid var(--hair);font-size:13px;color:var(--ink);white-space:nowrap}
   .tbtn.on{background:var(--soy);border-color:var(--soy);color:#fff}
   /* 明天不用：平常收起來，按「勾明天不用」才出現勾選格 */
@@ -445,8 +452,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="dlg" id="dlg"><div class="dlg-box" id="dlgBox" role="dialog" aria-modal="true"></div></div>
 
-<script src="shared.js?v=9"></script>
-<script src="core.js?v=13"></script>
+<script src="shared.js?v=10"></script>
+<script src="core.js?v=14"></script>
 <script>
 /* core.js 是訂購頁和剩貨頁共用的程式，沒有載入就停止，避免動到資料 */
 if (typeof MENU === "undefined" || typeof CORE_VERSION === "undefined" || CORE_VERSION < 5) {
@@ -541,7 +548,7 @@ function render(){
   }
   const pDay = prev ? (prev.n === 1 ? "昨天" : `${Number(prev.day.slice(5, 7))}/${Number(prev.day.slice(8))}`) : "";
   // 排序和「明天不用」縮成一行兩個小按鈕
-  let html = `<div class="tools" data-card="排序">
+  let html = `<div class="tools" data-card="排序"><span class="tools-l">${skipMode ? "勾選明天不用帶的品項" : "品項清單"}</span>
       <button type="button" class="tbtn${skipMode ? " on" : ""}" data-skipmode>${skipMode ? "勾好了" : "勾明天不用"}</button></div>`;
   let cat = "", grp = null;
   const close = () => { if (grp) { html += "</div>"; grp = null; } };
@@ -634,7 +641,7 @@ $("list").addEventListener("click", e => {
    每個品項各自記修改時間（t），兩支手機改不同品項時都會保留；刪除只是標記（del），30 天內可以復原。 */
 const LOCAL = "stockData";
 const ID_RE = /^inv_(\d{4}-\d{2}-\d{2})_(ba|ma)$/;
-let date = ymd(new Date()), mk = "";   // 每次打開都要自己選市場，避免記錯
+let date = ymd(twDate()), mk = "";   // 每次打開都要自己選市場，避免記錯
 const docId = (d, m) => `inv_${d}_${m}`;
 function all(){ try { return JSON.parse(localStorage.getItem(LOCAL) || "{}"); } catch (e) { return {}; } }
 function saveAll(a){ localStorage.setItem(LOCAL, JSON.stringify(a)); }
@@ -664,10 +671,10 @@ function fill(force){
   if (document.activeElement !== $("note")) $("note").value = rec.note || "";
   paintSkips(rec);
   paintCounts(rec);
-  const isToday = date === ymd(new Date());
+  const isToday = date === ymd(twDate());
   $("dLabel").innerHTML = `${fmtDate(date)}<small>${isToday ? "今天" : ""}${rec.upd ? (isToday ? "・" : "") + "最後更新 " + hm(rec.upd) : ""}</small>`;
   document.querySelectorAll("#mkSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === mk));
-  $("mkWarn").hidden = !!mk; $("mkSeg").classList.toggle("need", !mk);
+  $("mkWarn").hidden = !!mk; $("mkSeg").classList.toggle("need", !mk); document.body.classList.toggle("no-mk", !mk);
   $("mkTag").textContent = mk ? MKT[mk] : "未選市場"; $("mkTag").classList.toggle("none", !mk);
   paintCtx();
   $("clearDay").textContent = "重新填寫";
@@ -885,7 +892,7 @@ function afterShare(via, msg){
   rec.v = {}; rec.note = ""; rec.shared = at; rec.via = via; rec.upd = at; saveAll(a);
   Sync.run();
   toast(`${msg}。內容已存到「紀錄」，這頁已清空`);
-  mk = ""; date = ymd(new Date()); fill(); window.scrollTo({ top: 0, behavior: "smooth" });
+  mk = ""; date = ymd(twDate()); fill(); window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 /* 刪除一筆紀錄：移到「最近刪除」，30 天內可以復原（有同步的話所有手機一起） */
@@ -915,6 +922,8 @@ new MutationObserver(() => {
   const h = sheet.firstElementChild;
   if (h.tagName === "H3") { h.classList.add("sheet-hd"); h.append(x); } else sheet.prepend(x);
 }).observe(sheet, { childList: true });
+{ let was = modal.classList.contains("show");
+  new MutationObserver(() => { const now = modal.classList.contains("show"); if (now && !was) toastStale(); was = now; }).observe(modal, { attributes: true, attributeFilter: ["class"] }); }
 
 const hasData = r => Object.keys(r.v || {}).length || r.note || (r.sends || []).length;
 async function showHistory(refresh){
@@ -1264,7 +1273,7 @@ function askStorePw(reason){
 
 /* 啟動 */
 (function(){
-  const d = new Date();
+  const d = twDate();
   $("todayLine").textContent = `今天 ${d.getMonth() + 1}/${d.getDate()}（星期${WK[d.getDay()]}）`;
   render(); fill(); Sync.paint(); paintNet();
   const c = Sync.cfg(), canCrypto = window.isSecureContext && window.crypto && crypto.subtle;
@@ -1278,7 +1287,7 @@ function askStorePw(reason){
   }
   Sync.run();
 })();
-AutoUpdate.start(() => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || document.getElementById("dlg").classList.contains("show") || modal.classList.contains("show"); });
+AutoUpdate.start(() => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || document.getElementById("dlg").classList.contains("show") || modal.classList.contains("show") || Sync.busy; });
 </script>
 </body>
 </html>
