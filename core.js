@@ -16,6 +16,8 @@ const DAY = 24 * 60 * 60 * 1000, TRASH_DAYS = 30;
 
 function fmtDate(s){ if (!s) return ""; const [y, m, d] = s.split("-").map(Number); const dt = new Date(y, m - 1, d); return `${m}/${d}(${WK[dt.getDay()]})`; }
 const hm = t => { const d = twDate(t); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+/* 備份時間：2026/12/13 09:05（完整日期） */
+function bkWhen(t){ if (!t) return ""; const d = twDate(t); return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} ${hm(t)}`; }
 function when(t){ if (!t) return ""; const d = twDate(t); return `${d.getMonth() + 1}/${d.getDate()} ${hm(t)}`; }
 
 let toastTimer = null;
