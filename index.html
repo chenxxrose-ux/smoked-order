@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="2026-12-13b">
+<meta name="build" content="2026-12-13c">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F7F6F3">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -41,7 +41,7 @@
   .today{margin:2px 0 0;font-size:13px;color:var(--sub)}
   .today small{font-size:13px;color:var(--sub)}
   .today small{display:block;margin-top:1px}
-  .hdr-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:20px;background:var(--card);
+  .hdr-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:20px;background:var(--card);
     border:1px solid var(--hair);font-size:15px;color:var(--ink);text-decoration:none;white-space:nowrap}
   .hdr-btn:active{background:var(--fill-press)}
 
@@ -74,16 +74,17 @@
 
   /* 橫向選擇按鈕 */
   .seg{display:flex;gap:4px;padding:3px;background:var(--fill);border-radius:12px;flex:1;min-width:0}
-  .seg button{flex:1;min-width:0;min-height:42px;border-radius:9px;font-size:15px;color:var(--ink);white-space:nowrap;
+  .seg button{flex:1;min-width:0;min-height:44px;border-radius:9px;font-size:15px;color:var(--ink);white-space:nowrap;
     transition:background .12s,transform .08s}
   .seg button:active{transform:scale(.96);background:var(--fill-press)}
   .seg button.on{background:var(--soy);color:#fff}
   .seg button.on:active{background:var(--soy-press)}
   .seg.small{flex:none;width:136px}
   .chips{display:flex;gap:6px;padding:0 0 12px 64px}
-  .chips button{flex:1;min-width:0;min-height:36px;padding:0 6px;border-radius:18px;background:var(--fill);font-size:13px;white-space:nowrap}
+  .chips button{flex:1;min-width:0;min-height:44px;padding:0 6px;border-radius:22px;background:var(--fill);font-size:14px;white-space:nowrap}
   .chips button:active{background:var(--fill-press)}
   .chips button.on{background:var(--soy);color:#fff}
+  @media (max-width:360px){ .chips{padding-left:0} }
 
   /* 品項（行內） */
   .it{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 0;border-top:1px solid var(--hair)}
@@ -97,8 +98,8 @@
   .it-main{flex:1;min-width:0}
   .it-name{font-size:16px;font-weight:500;line-height:1.3}
   .it-sub{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-top:4px;font-size:13px;color:var(--sub)}
-  .pin{display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 8px;background:var(--fill);border-radius:8px;color:var(--sub)}
-  .pin input{width:58px;height:32px;border:none;background:transparent;font-size:16px;color:var(--ink);padding:0;outline:none;text-align:left}
+  .pin{display:inline-flex;align-items:center;gap:2px;height:44px;padding:0 10px;background:var(--fill);border-radius:10px;color:var(--sub)}
+  .pin input{width:58px;height:44px;border:none;background:transparent;font-size:16px;color:var(--ink);padding:0;outline:none;text-align:left}
   .pin:focus-within{background:var(--soy-tint);color:var(--soy)}
   .wtag{flex:none;white-space:nowrap;font-size:12px;line-height:1;padding:5px 8px;border-radius:999px;background:var(--gold-soft);color:var(--gold);font-weight:500}
 
@@ -265,7 +266,7 @@
   /* 外送／時間 */
   #marketSeg button{font-size:15px;padding:0 2px}
   @media (max-width:360px){ #marketSeg button{font-size:14px} }
-  .nav-btn{flex:none;min-height:40px;padding:0 14px;border-radius:20px;background:var(--soy);color:#fff;font-size:15px;display:inline-flex;align-items:center;text-decoration:none}
+  .nav-btn{flex:none;min-height:44px;padding:0 14px;border-radius:20px;background:var(--soy);color:#fff;font-size:15px;display:inline-flex;align-items:center;text-decoration:none}
   .nav-btn.off{background:var(--fill);color:var(--sub)}
   #addr{flex:1;min-width:0}
   .line.dt select{flex:none;width:110px;height:44px;border:none;border-radius:10px;background:var(--fill);font-size:16px;padding:0 10px;color:var(--ink);
@@ -378,11 +379,14 @@
   .order-tools{display:flex;justify-content:space-between;gap:4px;margin-top:4px}
   .list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
   .list-head h3{margin:0}
+  .lh-btns{display:flex;align-items:center;gap:6px}
+  .x-btn{min-height:44px;padding:0 16px;border-radius:22px;background:var(--fill);font-size:15px;color:var(--ink)}
+  .x-btn:active{background:var(--fill-press)}
   .privacy{font-size:12px;color:var(--sub);margin:0 0 12px}
   .prep-open{width:100%;margin-bottom:8px}
   .hdr-right{display:flex;align-items:center;gap:6px;flex:none}
   [hidden]{display:none!important}
-  .sync-pill{min-height:40px;padding:0 10px;border-radius:20px;font-size:12px;color:var(--sub);background:transparent;display:inline-flex;align-items:center;gap:5px}
+  .sync-pill{min-height:44px;padding:0 10px;border-radius:20px;font-size:12px;color:var(--sub);background:transparent;display:inline-flex;align-items:center;gap:5px}
   .sync-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:#5B9A68}
   .sync-pill.busy::before{background:var(--gold)}
   .sync-pill.off::before,.sync-pill.err::before{background:var(--red)}
@@ -409,7 +413,7 @@
   .order.st-cancel .preview{text-decoration:line-through;opacity:.55}
   .order.st-picked .preview,.order.st-delivered .preview{opacity:.75}
   .push-on{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:#E3F1E7;color:#2E6B44;font-weight:600}
-  .push-btn{flex:none;min-height:40px;padding:0 16px;border:none;border-radius:999px;background:var(--soy);color:#fff;font-size:15px;font-weight:600}
+  .push-btn{flex:none;min-height:44px;padding:0 16px;border:none;border-radius:999px;background:var(--soy);color:#fff;font-size:15px;font-weight:600}
   .sync-box.cta .btn{width:100%;margin-top:10px}
   .pw-in{width:100%;height:48px;border:none;border-radius:10px;background:var(--fill);font-size:17px;padding:0 14px;margin-bottom:10px;outline:none}
   .pw-in:focus{background:var(--soy-tint)}
@@ -494,6 +498,7 @@
   .oc-total span{display:block;font-size:13px;color:var(--sub)}
   .oc-total b{font-size:21px;font-weight:600;line-height:1.2}
   .oc-total b.tbd{font-size:17px;color:#8A5A00}
+  .oc-total em{display:block;font-style:normal;font-size:14px;color:var(--ink);margin-top:2px}
   .oc-total small{display:block;font-size:12px;color:#8A5A00;margin-top:2px}
   .oc-payw{display:flex;flex-direction:column;align-items:flex-end;gap:0;margin-left:auto}
   .oc-pay{font-size:13px;font-weight:600;padding:5px 10px;border-radius:8px;background:var(--fill);color:var(--ink);text-align:right}
@@ -2287,8 +2292,8 @@ function orderCardHtml(o, i){
       ${o.addr ? `<div class="oc-addr"><span data-ad="${i}">${escapeHtml(maskAddr(o.addr))}</span><a class="link-btn" data-nav="${i}" target="_blank" rel="noopener noreferrer">導航</a></div>` : ""}
       <div class="oc-items">${rows}</div>
       ${note ? `<div class="oc-note">${note}</div>` : ""}
-      <div class="oc-sum"><div class="oc-total"><span>${mi.label}</span><b class="num${mi.none ? " tbd" : ""}">${mi.value}</b>${mi.note ? `<small>${mi.note}</small>` : ""}</div>
-        ${cancel ? "" : `<div class="oc-payw"><span class="oc-pay p-${o.pay || "none"}">${escapeHtml(payText(o))}</span>
+      <div class="oc-sum"><div class="oc-total"><span>${mi.label}</span><b class="num${mi.none ? " tbd" : ""}">${mi.value}</b>${mi.note ? `<small>${mi.note}</small>` : ""}${o.pay === "deposit" && !cancel ? `<em>${escapeHtml(payText(o).split("・")[1] || "")}</em>` : ""}</div>
+        ${cancel ? "" : `<div class="oc-payw"><span class="oc-pay p-${o.pay || "none"}">${o.pay === "full" ? "已付清" : o.pay === "deposit" ? `訂金 $${Number(o.deposit) || 0}` : "未付款"}</span>
         ${o.pay !== "full" ? `<button type="button" class="link-btn" data-paid="${i}">標成已付清</button>` : ""}</div>`}</div>
     </div>
     ${weighBtn || doneBtn ? `<div class="oc-act${weighBtn && doneBtn ? " two" : ""}">${weighBtn}${doneBtn}</div>` : ""}
@@ -2313,7 +2318,7 @@ function showOrders(keepScroll){
   const scrollAt = sheet.scrollTop;
   const all = Vault.orders;
   sheet.dataset.view = "orders"; sheet.dataset.sub = "list";
-  sheet.innerHTML = `<div class="list-head"><h3>訂單列表</h3><button type="button" class="link-btn" id="lockNow">鎖定</button></div>
+  sheet.innerHTML = `<div class="list-head"><h3>訂單列表</h3><span class="lh-btns"><button type="button" class="link-btn" id="lockNow">鎖定</button><button type="button" class="x-btn" id="closeTop" aria-label="關閉訂單列表">關閉</button></span></div>
     ${all.length ? `<button type="button" class="btn ghost prep-open" id="openPrep">${ICON.list}當天備料統計</button>` : ""}
     ${Sync.on() ? `<div class="sync-box"><span>雲端同步：<b id="syncLine">${escapeHtml(Sync.label())}</b></span>${Sync.need()
         ? `<button type="button" class="link-btn" id="syncFix">輸入密碼</button>` : `<button type="button" class="link-btn" id="syncNow">立即同步</button>`}</div>`
@@ -2336,7 +2341,7 @@ function showOrders(keepScroll){
   // 用 textContent 填入，避免注入
   sheet.querySelectorAll("[data-pv]").forEach(pre => pre.textContent = buildText(all[pre.dataset.pv]));
   const close = () => modal.classList.remove("show");
-  $("closeList").onclick = close;
+  $("closeList").onclick = close; $("closeTop").onclick = close;
   $("openManage").onclick = () => showManage();
   const op = $("openPrep"); if (op) op.onclick = () => showPrep();
   const sn = $("syncNow"); if (sn) sn.onclick = () => Sync.run();
