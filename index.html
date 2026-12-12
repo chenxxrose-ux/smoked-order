@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="2026-12-13g">
+<meta name="build" content="2026-12-13h">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F7F6F3">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -639,6 +639,39 @@
   .pr:not(:empty)::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;margin-top:-22px}
   .it-sub .spec,.grp .it-sub .spec{font-size:15px;font-weight:400;color:var(--ink)}
   .grp-name{font-size:16px;font-weight:500}
+
+  /* ===== 定版精修 v3（2026-12-13） ===== */
+  /* 彈窗三段式：標題列固定（.sheet-hd）、內容捲動、最後一列操作固定在底部 */
+  .actions{gap:8px}
+  .sheet > .actions:last-child{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:2;margin:12px calc(-1 * var(--gut)) calc(-20px - env(safe-area-inset-bottom,0px));
+    padding:12px var(--gut) calc(20px + env(safe-area-inset-bottom,0px));background:var(--paper);box-shadow:0 -1px 0 var(--hair)}
+  .sheet > .actions .btn{min-height:48px}
+  .sheet h3{font-size:20px;font-weight:700}
+  /* 備份列：第一層完整日期時間 15/600，第二層來源・裝置・筆數 13px */
+  .bk-t{font-size:15px;font-weight:600;color:var(--ink)}
+  /* 匯出（一般）和從備份檔復原（較少用）分層：復原改成細框 */
+  .sync-btns .file-btn{background:transparent;box-shadow:inset 0 0 0 1px var(--in-line)}
+  .rows .row:has(.bk-t){min-height:64px;align-items:center}
+  .rows .row:has(.bk-t) .link-btn{min-height:44px;min-width:56px;flex:none}
+
+  /* 訂單頁首：同步一列（13px）→ 備料統計 → 通知一列 → 篩選 */
+  .lh-sync .sync-box,.lh-push .sync-box{background:none;margin:0;padding:0 0 0 2px;min-height:44px;font-size:13px;border-radius:0}
+  .lh-sync{margin:0 0 8px;border-bottom:1px solid var(--hair)}
+  .lh-sync small,.lh-push small{font-size:12px;color:var(--sub)}
+  .lh-sync b,.lh-push b{font-weight:500}
+  .lh-sync .push-btn,.lh-push .push-btn{min-height:36px;padding:0 14px;font-size:14px;position:relative;background:var(--soy-tint);color:var(--soy)}
+  .lh-sync .push-btn::after,.lh-push .push-btn::after{content:"";position:absolute;inset:-4px 0}
+  .lh-push{margin:0 0 8px;border-bottom:1px solid var(--hair)}
+  .prep-open{min-height:44px;margin-bottom:8px}
+  .st-seg{margin:4px 0 12px}
+  .st-seg button{min-height:44px}
+  @media (max-width:374px){ .st-seg button{min-height:44px;font-size:13px} }
+  /* 訂單卡片細節 */
+  .oc-when b{font-size:18px;font-weight:700}
+  .oc-it{font-size:15px}
+  .oc-tel{font-size:14px}
+  .oc-note{font-size:13px}
+  .order-btns .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
@@ -745,7 +778,7 @@
 <div class="dlg" id="dlg"><div class="dlg-box" id="dlgBox" role="dialog" aria-modal="true"></div></div>
 
 <script src="shared.js?v=10"></script>
-<script src="core.js?v=14"></script>
+<script src="core.js?v=15"></script>
 <script src="parse.js?v=6"></script>
 <script>
 /* core.js 是訂購頁和剩貨頁共用的程式，沒有載入就停止，避免動到資料 */
@@ -2420,7 +2453,7 @@ function orderBodyHtml(o, i, preview){
 function orderCardHtml(o, i){
   const items = o.items || [], cancel = o.st === "cancel", wait = hasPending(items) && !o.st;
   const weighBtn = hasPending(items) && !cancel ? `<button type="button" class="btn small weigh-btn" data-weigh="${i}">${ICON.scale}補秤重金額</button>` : "";
-  const doneBtn = o.st ? "" : `<button type="button" class="btn small st-done" data-st="${i}" data-v="${o.market === "外送" ? "delivered" : "picked"}">${ICON.check}${o.market === "外送" ? "已送達" : "已取貨"}</button>`;
+  const doneBtn = o.st ? "" : `<button type="button" class="btn small st-done" data-st="${i}" data-v="${o.market === "外送" ? "delivered" : "picked"}">${ICON.check}${o.market === "外送" ? "標記已送達" : "標記已取貨"}</button>`;
   return `<div class="order${wait ? " pending" : ""}${o.st ? " st-" + o.st : ""}">
     ${o.st ? `<div class="st-tag"><span class="st-l">${cancel ? "✕" : "✓"} ${stLabel({ st: o.st })}</span><small>${o.auto ? "自動完成・" : ""}${o.stAt ? when(o.stAt) : ""}</small>
       <button type="button" class="link-btn" data-st="${i}" data-v="">改回待處理</button></div>` : ""}
@@ -2453,12 +2486,13 @@ function showOrders(keepScroll){
   const all = Vault.orders;
   sheet.dataset.view = "orders"; sheet.dataset.sub = "list";
   sheet.innerHTML = `<div class="list-head"><h3>訂單列表</h3><span class="lh-btns"><button type="button" class="link-btn" id="lockNow">鎖定</button><button type="button" class="x-btn" id="closeTop" aria-label="關閉訂單列表">關閉</button></span></div>
-    ${all.length ? `<button type="button" class="btn ghost prep-open" id="openPrep">${ICON.list}當天備料統計</button>` : ""}
-    <div class="st-card">${Sync.on() ? `<div class="sync-box"><span>雲端同步：<b id="syncLine">${escapeHtml(Sync.label())}</b></span>${Sync.need()
+    <div class="lh-sync">${Sync.on() ? `<div class="sync-box"><span>雲端同步：<b id="syncLine">${escapeHtml(Sync.label())}</b></span>${Sync.need()
         ? `<button type="button" class="link-btn" id="syncFix">輸入密碼</button>` : `<button type="button" class="link-btn" id="syncNow">立即同步</button>`}</div>`
       : `<div class="sync-box"><span><b>多支手機同步</b><br><small>未開啟・開啟後 ${all.length} 筆訂單會加密上傳</small></span>
         <button type="button" class="push-btn" id="enableSync">開啟</button></div>`}
-    ${Sync.on() ? Push.box() : ""}</div>
+</div>
+    ${all.length ? `<button type="button" class="btn ghost prep-open" id="openPrep">${ICON.list}當天備料統計</button>` : ""}
+    ${Sync.on() ? `<div class="lh-push">${Push.box()}</div>` : ""}
     ${all.length ? `<div class="seg st-seg" id="stSeg">${ST_FILTERS.map(([k, lab]) =>
       `<button type="button" data-sf="${k}" class="${k === listFilter ? "on" : ""}">${lab}<span class="sf-n">${all.filter(o => inFilter(o, k)).length}</span></button>`).join("")}</div>` : ""}` +
     (listFilter === "today" ? todaySummary(all) : "") +
@@ -2761,11 +2795,11 @@ async function showManage(){
       <label class="btn ghost file-btn">從備份檔復原<input type="file" id="bkFile" accept=".json,application/json"></label></div>
     <p class="note">備份都是加密的。復原只會補回沒有或已刪除的資料，不會蓋掉現在的訂單。</p>
     ${on ? `<p class="prep-cat">雲端每日備份（保留 90 天，任何手機都不能修改或刪除）</p>
-      ${clouds ? (clouds.length ? `<div class="rows">${clouds.slice(0, 7).map(c => row(`${when(c.ts)}・${escapeHtml(c.dev || "")}${sub(`共 ${c.nd} 筆資料`)}`,
+      ${clouds ? (clouds.length ? `<div class="rows">${clouds.slice(0, 7).map(c => row(`<b class="bk-t num">${bkWhen(c.ts)}</b>${sub(`雲端・${escapeHtml(c.dev || "")}・共 ${c.nd} 筆資料`)}`,
         `<button type="button" class="link-btn" data-cloud="${escapeHtml(c.set)}">復原</button>`)).join("")}</div>` : `<p class="note">還沒有雲端備份，同步後會自動建立。</p>`)
         : `<p class="note">${navigator.onLine ? "目前無法讀取雲端備份。" : "離線中，連上網路後才能看到雲端備份。"}</p>`}` : ""}
     <p class="prep-cat">這支手機的自動備份</p>
-    ${snaps.length ? `<div class="rows">${snaps.slice(0, 6).map(s => row(`${when(s.at)}・${Backup.label(s.kind)}${sub(`訂單 ${s.nOrders || 0} 筆・剩貨 ${s.nStock || 0} 筆`)}`,
+    ${snaps.length ? `<div class="rows">${snaps.slice(0, 6).map(s => row(`<b class="bk-t num">${bkWhen(s.at)}</b>${sub(`這支手機・${Backup.label(s.kind)}・訂單 ${s.nOrders || 0} 筆・剩貨 ${s.nStock || 0} 筆`)}`,
         `<button type="button" class="link-btn" data-snap="${escapeHtml(s.key)}">復原</button>`)).join("")}</div>` : `<p class="note">還沒有自動備份。</p>`}
     ${on ? `<p class="prep-cat">同步的裝置</p>
       ${devs ? `<div class="rows">${devs.sort((a, b) => (a.revoked - b.revoked) || (b.seen - a.seen)).map(d => row(
