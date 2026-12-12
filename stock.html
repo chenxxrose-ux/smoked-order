@@ -13,7 +13,7 @@
 <title>剩貨紀錄</title>
 <style>
   :root{
-    --paper:#F7F6F3; --card:#FFFFFF; --ink:#1E1A17; --sub:#8A847D; --hair:#ECE9E4; --fill:#F1EFEB; --fill-press:#E6E3DE;
+    --paper:#F7F6F3; --card:#FFFFFF; --ink:#1E1A17; --sub:#6E6862; --hair:#ECE9E4; --fill:#F1EFEB; --fill-press:#E6E3DE;
     --soy:#7B1F24; --soy-press:#5E171B; --soy-tint:#F5E9E9;
     --gold:#9A6B17; --gold-soft:#F7F0E1; --red:#B3261E; --red-soft:#FBECEA;
     --r:14px; --gut:16px;
@@ -424,7 +424,7 @@
 </main>
 
 <div class="bar"><div class="skipline" id="skipLine" hidden></div><div class="bar-in">
-  <div class="sum"><span class="sum-l"><span class="mk-tag" id="mkTag">未選市場</span>・<span id="saveState">已自動儲存</span></span><b><span id="cnt">0</span> 項有剩<small id="bring"></small></b></div>
+  <div class="sum"><span class="sum-l"><span class="mk-tag" id="mkTag">未選市場</span>・<span id="saveState">已自動儲存</span></span><b><span id="cnt">0</span> <span id="cntL">項有剩</span><small id="bring"></small></b></div>
   <div class="bar-btns"><button type="button" class="btn ghost" id="shareBtn">分享</button><button type="button" class="btn line" id="lineBtn">傳到群組</button></div>
 </div></div>
 
@@ -580,7 +580,7 @@ $("tabSeg").addEventListener("click", e => {
   const b = e.target.closest("button[data-tab]"); if (!b) return;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   tab = b.dataset.tab; try { localStorage.setItem("stockTab", tab); } catch (x) {}
-  applyTab(); window.scrollTo({ top: 0, behavior: "smooth" });
+  applyTab(); paintCounts(cur()); window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
 /* ===== 收合（記在這支手機） ===== */
@@ -705,8 +705,10 @@ function paintCounts(rec){
   ROWS.forEach(r => { if (rec.v[r.key] > 0) n[r.cat] = (n[r.cat] || new Set()).add(r.grp); });
   document.querySelectorAll("[data-n]").forEach(el => { const c = n[el.dataset.n]; el.textContent = c ? `${c.size} 項${el.dataset.n === "備品" ? "要帶" : "有剩"}` : ""; });
   const left = ROWS.filter(r => !r.bring && rec.v[r.key] > 0).length, bring = ROWS.filter(r => r.bring && rec.v[r.key] > 0).length;
-  $("cnt").textContent = left;
-  $("bring").textContent = bring ? `・要帶 ${bring} 項` : "";
+  const onB = tab === "bring";
+  $("cnt").textContent = onB ? bring : left;
+  $("cntL").textContent = onB ? "項要帶" : "項有剩";
+  $("bring").textContent = onB ? (left ? `・剩 ${left} 項` : "") : (bring ? `・要帶 ${bring} 項` : "");
   $("tabLeftN").textContent = left || ""; $("tabBringN").textContent = bring || "";
 }
 let saveTimer = null;
@@ -716,7 +718,7 @@ function setVal(i, v){
   const n = clean(v, r.kind);
   if (n) rec.v[r.key] = n; else delete rec.v[r.key];
   rec.upd = now; saveAll(a);
-  $("saveState").textContent = "已自動儲存";
+  $("saveState").textContent = Sync.on() ? "已存在手機・等待上傳" : "只存在這支手機";
   clearTimeout(saveTimer); saveTimer = setTimeout(() => Sync.run(), 800);
 }
 $("list").addEventListener("click", e => {
@@ -727,7 +729,7 @@ $("list").addEventListener("click", e => {
     const a = all(), rec = editRec(a, docId(date, mk)), k = sk.dataset.skip;
     if (rec.v[k]) delete rec.v[k]; else rec.v[k] = 1;
     rec.upd = Date.now(); saveAll(a);
-    $("saveState").textContent = "已自動儲存";
+    $("saveState").textContent = Sync.on() ? "已存在手機・等待上傳" : "只存在這支手機";
     clearTimeout(saveTimer); saveTimer = setTimeout(() => Sync.run(), 800);
     fill(); return;
   }

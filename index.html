@@ -15,7 +15,7 @@
 <title>煙燻滷味訂購</title>
 <style>
   :root{
-    --paper:#F7F6F3; --card:#FFFFFF; --ink:#1E1A17; --sub:#8A847D; --hair:#ECE9E4; --fill:#F1EFEB; --fill-press:#E6E3DE;
+    --paper:#F7F6F3; --card:#FFFFFF; --ink:#1E1A17; --sub:#6E6862; --hair:#ECE9E4; --fill:#F1EFEB; --fill-press:#E6E3DE;
     --soy:#7B1F24; --soy-press:#5E171B; --soy-tint:#F5E9E9;
     --gold:#9A6B17; --gold-soft:#F7F0E1; --red:#B3261E; --red-soft:#FBECEA;
     --r:14px; --gut:16px;
@@ -53,11 +53,12 @@
   .line{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0;border-top:1px solid var(--hair)}
   .card > .line:first-child,.card > .block:first-child + .line,.card > :first-child{border-top:none}
   .block{padding:12px 0;border-top:1px solid var(--hair)}
+  .card>.block:first-child,.card>[hidden]:first-child+.block{border-top:0}
   .lbl{flex:none;width:52px;font-size:15px;color:var(--sub)}
   .line input[type=text],.line input[type=number],.line input[type=time]{flex:1;min-width:0;height:44px;border:none;background:transparent;
     font-size:16px;padding:0;outline:none;border-radius:0}
   .line input[type=time]{text-align:left;display:flex;align-items:center}
-  input::placeholder,textarea::placeholder{color:#B9B3AC}
+  input::placeholder,textarea::placeholder{color:#9C958E}
   textarea{flex:1;min-width:0;border:none;background:transparent;font-size:16px;padding:12px 0;resize:none;outline:none;line-height:1.45}
   .line.memo{align-items:flex-start}
   .line.memo .lbl{padding-top:12px}
@@ -440,8 +441,8 @@
 
   /* ===== 排版整理（2026-11-06） ===== */
   /* 沒設價：上面一條提醒 */
-  .unp{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 0;padding:10px 14px;border-radius:12px;background:#FBF1DE;color:#8A5A00;font-size:14px}
-  .unp button{flex:none;color:#8A5A00;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+  .unp{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 4px 0;padding:0;color:#8A5A00;font-size:13px}
+  .unp button{flex:none;color:#8A5A00;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px}
   .pr.none{min-height:0}
   /* 數量格空的時候不顯示灰色 0 */
   .stepper.typed input.q::placeholder{color:transparent}
@@ -454,6 +455,12 @@
   /* 右邊一欄一樣寬：「要」和數量格同大小 */
   .it.one .want,.want{width:88px;min-width:88px;border-radius:10px}
   .want.on{box-shadow:inset 0 0 0 1.5px var(--soy)}
+
+  /* 金額待確認（2026-12-13） */
+  .sum b.tbd{font-size:17px;color:#8A5A00}
+  #openN{color:#8A5A00}
+  .rows .row.tnote{border-top:0;padding-top:0;min-height:0}
+  .rows .row.tnote span:last-child{font-size:13px;color:#8A5A00;text-align:right}
   @media (prefers-reduced-motion:reduce){ *{transition:none!important;scroll-behavior:auto!important} }
 </style>
 </head>
@@ -552,7 +559,7 @@
 </main>
 
 <div class="bar"><div class="bar-in">
-  <div class="sum"><span class="sum-l">已選 <span id="count">0</span> 項</span><b>$<span id="total">0</span></b></div>
+  <div class="sum"><span class="sum-l">已選 <span id="count">0</span> 項<span id="openN"></span></span><b id="total">$0</b></div>
   <button type="button" class="btn" id="submitBtn">預覽訂單</button>
 </div></div>
 
@@ -596,7 +603,7 @@ function paintPrices(){
   });
   const n = document.querySelectorAll("#menu .pr.none").length;
   document.getElementById("unpBar").hidden = !n;
-  document.getElementById("unpTxt").textContent = `${n} 項還沒設單價，合計會少算`;
+  document.getElementById("unpTxt").textContent = `${n} 項還沒設單價，不會算進金額`;
 }
 /* 單價設定：集中在這裡改，品項列就只剩一行 */
 function showPrices(focusKey){
@@ -813,7 +820,9 @@ function buildText(o, opts = {}){
   if (o.prep) L.push("", lineHead("處理"), `　${prepText(o.prep)}`);
   if (o.memo) L.push("", lineHead("備註"), `　${o.memo}`);
   o.total = calcTotal(o.items);
-  L.push("", "━━━━━━━━━━━━", `合計　$${o.total}${totalNote(o.items)}`);
+  const mi = moneyInfo(o.items);
+  L.push("", "━━━━━━━━━━━━", `${mi.label}　${mi.value}`);
+  if (mi.note) L.push(`　（${mi.note}）`);
   if (o.pay) L.push(`付款　${payText(o)}`);
   if (o.st === "cancel" && o.refund) L.push(`退款　已收 $${paidOf(o)}・${REFUND[o.refund]}`);
   return L.join("\n");
@@ -840,8 +849,9 @@ function orderCard(o, opts = {}){
   if (o.prep) { body.push(K.label("處理")); body.push(K.t(prepText(o.prep), { size: "md", margin: "sm" })); }
   if (o.memo) { body.push(K.label("備註")); body.push(K.t(o.memo, { size: "md", margin: "sm" })); }
   body.push(K.sep());
-  body.push(K.row("合計", "$" + total, { margin: "lg", size: "lg", lw: true, rw: true }));
-  const note = totalNote(o.items); if (note) body.push(K.t(note.replace(/^＋/, ""), { size: "xs", color: C.gold, align: "end" }));
+  const mi = moneyInfo(o.items);
+  body.push(K.row(mi.label, mi.value, { margin: "lg", size: "lg", lw: true, rw: true, rc: mi.none ? C.gold : undefined }));
+  if (mi.note) body.push(K.t(mi.note, { size: "xs", color: C.gold, align: "end", wrap: true }));
   if (o.pay) { const pt = payText(o); body.push(K.kv("付款", pt, { c: pt === "未付款" ? C.red : C.ink, bold: true })); }
   if (o.st === "cancel" && o.refund) body.push(K.kv("退款", `已收 $${paidOf(o)}・${REFUND[o.refund]}`));
   return { alt: `訂單｜${o.name || "客人"}　${when}`, contents: K.bubble(K.oband("訂單", o.market || "", when), body) };
@@ -851,6 +861,16 @@ const money = v => { const n = Math.round(Number(v)); return Number.isFinite(n) 
 function calcTotal(items){ return items.reduce((s, l) => s + (l.sub || 0), 0); }
 const hasUnpriced = items => items.some(l => l.sub === null && !l.weigh);
 /* 合計後面的提醒：秤重還沒補、或有品項沒設價格 → 合計不是最後金額 */
+/* 金額狀態：全部算得出→合計；一部分→已知小計＋幾項未計價；全部算不出→金額待確認（不顯示 $0） */
+function moneyInfo(items){
+  const w = items.filter(l => l.weigh && l.sub === null).length, u = items.filter(l => !l.weigh && l.sub === null).length;
+  const open = w + u, known = calcTotal(items), none = items.length > 0 && open === items.length;
+  const why = [w ? `${w} 項待秤` : "", u ? `${u} 項未定價` : ""].filter(Boolean).join("、");
+  return { open, known, none, why,
+    label: !open ? "合計" : none ? "金額" : "已知小計",
+    value: none ? "待確認" : "$" + known,
+    note: !open ? "" : none ? why : `另有 ${why}，金額另計` };
+}
 function totalNote(items){
   const a = hasPending(items), b = hasUnpriced(items);
   return a && b ? "＋秤重、未定價另計" : a ? "＋秤重另計" : b ? "＋未定價另計" : "";
@@ -1805,7 +1825,10 @@ function update(){
     const j = document.querySelector(`#menu [data-jn="${CSS.escape(el.dataset.n)}"]`); if (j) j.textContent = n || "";
   });
   document.getElementById("count").textContent = lines.length;
-  document.getElementById("total").textContent = lines.reduce((s, l) => s + (l.sub || 0), 0);
+  const mi = moneyInfo(lines), tEl = document.getElementById("total");
+  tEl.textContent = mi.none ? "金額待確認" : "$" + mi.known;
+  tEl.classList.toggle("tbd", mi.none);
+  document.getElementById("openN").textContent = mi.open && !mi.none ? `・${mi.open} 項未計價` : "";
   if (typeof updateOwe === "function" && document.getElementById("owe")) updateOwe();
 }
 
@@ -1921,7 +1944,7 @@ document.getElementById("submitBtn").onclick = async () => {
     <div class="row"><span>付款</span><span>${payText({ pay, deposit: Number(depInput.value) || 0, total, items: lines })}</span></div>
     ${memo ? `<div class="row"><span>備註</span><span>${escapeHtml(memo)}</span></div>` : ""}</div>
     <div class="rows items">${lines.map(l => `<div class="row"><span>${l.text}</span><span${l.sub === null && !l.weigh ? ' class="unpriced"' : ""}>${l.sub === null ? (l.weigh ? "待秤" : "未定價") : "$" + l.sub}</span></div>`).join("")}
-    <div class="row total"><span>合計</span><span>$${total}${totalNote(lines)}</span></div></div>
+    ${(mi => `<div class="row total"><span>${mi.label}</span><span${mi.none ? ' class="unpriced"' : ""}>${mi.value}</span></div>${mi.note ? `<div class="row tnote"><span></span><span>${mi.note}</span></div>` : ""}`)(moneyInfo(lines))}</div>
     ${unpriced ? `<div class="state warn">有品項還沒定價，合計沒有算到，收錢前要再確認。</div>` : ""}
     <div class="actions"><button type="button" class="btn ghost" id="back">返回修改</button><button type="button" class="btn" id="confirm">儲存訂單</button></div>`;
   modal.classList.add("show");
