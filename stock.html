@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="2026-12-13c">
+<meta name="build" content="2026-12-13d">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F2F5F3">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -218,8 +218,15 @@
   .pin-in{width:100%;height:48px;border:none;border-radius:10px;background:var(--fill);font-size:20px;letter-spacing:.3em;text-align:center;margin-bottom:10px;outline:none}
   .pin-in:focus{background:var(--soy-tint)}
   .ln-code{font-size:34px;font-weight:700;letter-spacing:.12em;text-align:center;font-variant-numeric:tabular-nums;padding:10px 0 4px;color:var(--ink)}
-  .btn.line{background:#06C755;color:#fff}
-  .btn.line:active{background:#05A847}
+  .btn.line{background:#038A3A;color:#fff}
+  .btn.line:active{background:#02702F}
+  /* 長彈窗：頂部固定的關閉鈕（不用滑到最底） */
+  .sheet-x{position:sticky;top:0;z-index:3;float:right;margin:-6px -4px 0 12px;min-height:44px;padding:0 16px;border-radius:22px;
+    background:var(--fill);font-size:15px;color:var(--ink);box-shadow:0 0 0 6px var(--paper)}
+  .sheet-x:active{background:var(--fill-press)}
+  .sheet-x + h3{min-height:44px;margin-top:-6px}
+  .sum b{white-space:nowrap}
+
   .dlg-err{color:var(--red);font-size:13px;min-height:18px;margin:-4px 0 6px}
   .btn.danger{background:var(--red);color:#fff}
   .btn.danger:active{background:#8F1E18}
@@ -298,6 +305,8 @@
   .sec-t:active{opacity:.6}
   .card.folded{display:none}
   .hist-row{align-items:center;gap:6px;padding:4px 0}
+  .h-del{flex:none;min-width:56px;padding:0 12px;margin-left:6px;border-left:1px solid var(--hair);border-radius:0}
+  @media (max-width:360px){ .sum b small{display:none} .sum-l{font-size:12px} }
   .sent-pre{margin:0 0 8px;padding:12px 14px;border-radius:12px;background:var(--fill);font-size:15px;line-height:1.6;font-family:inherit;white-space:pre-wrap;color:var(--ink)}
   .hist{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:52px;text-align:left;font-size:15px;color:var(--ink);border-radius:8px}
   .hist:active{background:var(--fill)}
@@ -389,7 +398,7 @@
   /* 明天不用：有填剩貨（或已勾）的品項才出現，右邊固定留一欄，格子不會左右跳 */
   .skip,.skip-ph{display:flex;visibility:hidden;width:44px}
   .has .skip,.off .skip,.skipmode .skip{visibility:visible}
-  .skip{justify-content:center;min-height:44px;font-size:10px;line-height:1.2;color:var(--sub);white-space:nowrap}
+  .skip{justify-content:center;min-height:44px;font-size:12px;line-height:1.2;color:var(--sub);white-space:nowrap}
   .qbox input::placeholder,.wbox input::placeholder{color:transparent}
   .qbox .unit{min-width:28px}
 </style>
@@ -560,7 +569,7 @@ function render(){
       : `<div class="qbox" id="b${i}"><input type="number" inputmode="numeric" pattern="[0-9]*" min="0" data-i="${i}" placeholder="0"
           aria-label="${escapeHtml(r.name + (r.spec || ""))}${r.bring ? "要帶幾" : "剩幾"}${r.unit}"><span class="unit">${r.unit}</span></div>`;
     // 一行：品名｜份量（固定兩欄，和訂購頁一樣對齊）
-    const spec = r.bring ? `要帶幾${r.unit}` : r.multi ? (r.cnt ? "" : r.spec) : r.kind === "w" ? "秤重" : r.kind === "lvl" ? "" : r.unit ? ((r.spec || "").match(/（(.*?)）/) || [])[1] || "" : (r.spec || "").replace(/（.*?）/, "");
+    const spec = r.bring ? "" : r.multi ? (r.cnt ? "" : r.spec) : r.kind === "w" ? "秤重" : r.kind === "lvl" ? "" : r.unit ? ((r.spec || "").match(/（(.*?)）/) || [])[1] || "" : (r.spec || "").replace(/（.*?）/, "");
     html += `<div class="it one${r.multi && !first ? " sub" : ""}"${!r.multi && !r.bring ? ` data-gk="${gk}"` : ""}><div class="it-main"><span class="it-name">${r.multi && !first ? "" : escapeHtml(r.name)}</span>
       <span class="spec-s">${escapeHtml(spec)}</span>${yest}</div>${ctrl}${skipBtn}</div>`;
   });
@@ -895,6 +904,15 @@ function undeleteRecord(id){
 /* 歷史紀錄（後台） */
 const modal = $("modal"), sheet = $("sheet");
 modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("show"); });
+/* 每個彈窗頂部都放一個「關閉」（和點背景一樣），長內容不用滑到底 */
+new MutationObserver(() => {
+  if (!sheet.firstElementChild || sheet.querySelector(".sheet-x, #closeTop")) return;
+  const x = document.createElement("button");
+  x.type = "button"; x.className = "sheet-x"; x.textContent = "關閉"; x.setAttribute("aria-label", "關閉");
+  x.onclick = () => modal.classList.remove("show");
+  sheet.prepend(x);
+}).observe(sheet, { childList: true });
+
 const hasData = r => Object.keys(r.v || {}).length || r.note || (r.sends || []).length;
 async function showHistory(refresh){
   sheet.dataset.sub = "hist";
@@ -916,7 +934,7 @@ async function showHistory(refresh){
         <span><b>${fmtDate(x.d)}</b>　${MKT[x.m]}<br><small>剩 ${cnt(x.r, false)} 項${cnt(x.r, true) ? `・要帶 ${cnt(x.r, true)} 項` : ""}</small></span>
         <span class="${x.r.shared ? "ok" : "todo"}">${Object.keys(x.r.v || {}).length || x.r.note ? (x.r.shared ? "有新內容未分享" : "未分享")
           : (x.r.via === "copy" ? "已複製 " : x.r.via === "line" ? "已傳 LINE " : "已分享 ") + hm(x.r.shared)}${(x.r.sends || []).length > 1 ? `（${x.r.sends.length} 次）` : ""}</span></button>
-        <button type="button" class="link-btn danger" data-del="${x.id}" aria-label="刪除 ${fmtDate(x.d)} ${MKT[x.m]}">刪除</button></div>`).join("")}</div>`
+        <button type="button" class="link-btn danger h-del" data-del="${x.id}" aria-label="刪除 ${fmtDate(x.d)} ${MKT[x.m]}">刪除</button></div>`).join("")}</div>`
       : `<p class="note">還沒有紀錄。</p>`) +
     (trash.length ? `<p class="prep-cat">最近刪除（${TRASH_DAYS} 天內可以復原）</p><div class="rows">${trash.map(x => `<div class="row hist-row">
         <span class="hist"><span>${fmtDate(x.d)}　${MKT[x.m]}<br><small>刪除於 ${when(x.r.del)}</small></span></span>
