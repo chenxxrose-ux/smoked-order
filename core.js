@@ -171,6 +171,12 @@ function deviceInfo(){
 const EP = { fs: "https://firestore.googleapis.com", auth: "https://identitytoolkit.googleapis.com", token: "https://securetoken.googleapis.com" };
 const DB_NAME = `projects/${FB.projectId}/databases/(default)/documents`;
 const FS = `${EP.fs}/v1/${DB_NAME}`;
+/* 雲端請求最多等 30 秒：伺服器沒回應時當成失敗（之後自動重試），不會一直卡在「同步中」 */
+function cloudFetch(url, opt){
+  const ac = typeof AbortController === "function" ? new AbortController() : null;
+  const t = ac && setTimeout(() => ac.abort(), 30000);
+  return fetch(url, ac ? { ...opt, signal: ac.signal } : opt).finally(() => clearTimeout(t));
+}
 class CloudError extends Error { constructor(code, status){ super(code); this.code = code; this.status = status; } }
 
 const Cloud = {
@@ -197,12 +203,12 @@ const Cloud = {
   async _token(){
     const rt = this.authCfg().rt || this.legacyRt();
     if (rt) {
-      const r = await fetch(`${EP.token}/v1/token?key=${FB.apiKey}`, { method: "POST",
+      const r = await cloudFetch(`${EP.token}/v1/token?key=${FB.apiKey}`, { method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(rt) });
       if (r.ok) { const j = await r.json(); this.setTok(j.id_token, j.expires_in, j.refresh_token); return this.idToken; }
       if (r.status >= 500) throw new CloudError("net", r.status);   // 伺服器暫時有問題：不要換新帳號
     }
-    const r = await fetch(`${EP.auth}/v1/accounts:signUp?key=${FB.apiKey}`, { method: "POST",
+    const r = await cloudFetch(`${EP.auth}/v1/accounts:signUp?key=${FB.apiKey}`, { method: "POST",
       headers: { "Content-Type": "application/json" }, body: JSON.stringify({ returnSecureToken: true }) });
     if (!r.ok) throw new CloudError("auth", r.status);
     const j = await r.json(); this.setTok(j.idToken, j.expiresIn, j.refreshToken);
@@ -219,7 +225,7 @@ const Cloud = {
     return this.uidCache;
   },
   async req(method, url, body, retry = true){
-    const r = await fetch(url, { method, headers: { Authorization: "Bearer " + await this.token(), ...(body ? { "Content-Type": "application/json" } : {}) },
+    const r = await cloudFetch(url, { method, headers: { Authorization: "Bearer " + await this.token(), ...(body ? { "Content-Type": "application/json" } : {}) },
       body: body ? JSON.stringify(body) : undefined });
     if (r.ok) return method === "DELETE" ? null : r.json();
     if (r.status === 404 && method === "GET") return null;
