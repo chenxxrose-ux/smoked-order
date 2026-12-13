@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="2026-12-13h">
+<meta name="build" content="2026-12-13i">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F7F6F3">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -778,7 +778,7 @@
 <div class="dlg" id="dlg"><div class="dlg-box" id="dlgBox" role="dialog" aria-modal="true"></div></div>
 
 <script src="shared.js?v=10"></script>
-<script src="core.js?v=15"></script>
+<script src="core.js?v=16"></script>
 <script src="parse.js?v=6"></script>
 <script>
 /* core.js 是訂購頁和剩貨頁共用的程式，沒有載入就停止，避免動到資料 */
@@ -2219,7 +2219,7 @@ async function syncOne(id, ms){
     const rec = Vault.records().find(r => r.id === id);
     if (!rec || !rec.p) return "synced";
     if (!navigator.onLine) return "offline";
-    if (!Sync.busy) { await Sync.run(); if (Sync.state === "err") await new Promise(r => setTimeout(r, 1500)); }   // 失敗了稍等再試，不要一直打伺服器
+    if (!Sync.busy) { await Promise.race([Sync.run(), new Promise(r => setTimeout(r, Math.max(0, end - Date.now())))]); if (Sync.state === "err") await new Promise(r => setTimeout(r, 1500)); }   // 失敗了稍等再試，不要一直打伺服器；伺服器沒回應也不會超過 ms
     else await new Promise(r => setTimeout(r, 250));
   }
   const rec = Vault.records().find(r => r.id === id);
