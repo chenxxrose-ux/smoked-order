@@ -15,7 +15,7 @@
 //    訊息內容一收到就用店家的公鑰加密（跟網頁訂單同一種），這裡解不開；只留不含電話地址的提醒資料（跟每天提醒一樣）。
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const ORIGINS = ["https://chenxxrose-ux.github.io"];
+const ORIGINS = ["https://chenxxrose-ux.github.io", "https://smoked-order-tw.vercel.app"];   // 跟線上 v11 一樣
 const API = "https://api.line.me/v2/bot";
 const SELF = "https://fodibhcjitnrgpvqttky.supabase.co/functions/v1/line";
 
