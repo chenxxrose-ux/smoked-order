@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="2026-12-13i">
+<meta name="build" content="2026-12-20a">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F2F5F3">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -523,7 +523,7 @@
 <div class="dlg" id="dlg"><div class="dlg-box" id="dlgBox" role="dialog" aria-modal="true"></div></div>
 
 <script src="shared.js?v=10"></script>
-<script src="core.js?v=16"></script>
+<script src="core.js?v=17"></script>
 <script>
 /* core.js 是訂購頁和剩貨頁共用的程式，沒有載入就停止，避免動到資料 */
 if (typeof MENU === "undefined" || typeof CORE_VERSION === "undefined" || CORE_VERSION < 5) {
@@ -950,8 +950,10 @@ $("lineBtn").onclick = async () => {
   if (sharing) return;
   if (!mk) { await askMarket(); return; }
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  const r = await LineBot.send(stockText(), $("lineBtn"), stockCard());
-  if (r) afterShare("line", LineBot.doneText(r));
+  const card = stockCard();
+  const r = await LineBot.send(stockText(), $("lineBtn"), card);
+  if (r && r.noQuota) { if (await LineBot.shareCard(card, $("lineBtn"), "剩貨", r.late)) afterShare("share", "已交給分享選單，請到 LINE 確認有送到群組"); }
+  else if (r) afterShare("line", LineBot.doneText(r));
 };
 /* 分享完：記下分享時間（存到後台），清空選擇，準備記下一筆 */
 function afterShare(via, msg){

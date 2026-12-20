@@ -793,16 +793,16 @@ const LineCard = {
     } finally { wrap.remove(); }
   },
   /* 分享小卡圖片：回傳 true（交給分享選單）、false（取消或失敗） */
-  async shareImage(card, btn, name){
+  async shareImage(card, btn, name, made){
     const old = btn ? btn.innerHTML : "";
     if (btn) { btn.disabled = true; btn.textContent = "製作圖片中…"; }
     try {
-      const blob = await this.image(card);
+      const blob = await (made || this.image(card));
       if (!blob) throw new Error("image");
       const file = new File([blob], (name || "小卡") + ".png", { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try { await navigator.share({ files: [file] }); return true; }
-        catch (e) { if (e.name === "AbortError") { toast("已取消，沒有分享"); return false; } throw e; }
+        catch (e) { if (e.name === "AbortError") { toast("已取消，沒有分享"); return false; } if (e.name === "NotAllowedError") return "again"; throw e; }
       }
       // 不能直接分享檔案（有些安卓、電腦）：打開圖片，長按存下來再傳
       const url = URL.createObjectURL(blob), w = window.open(url, "_blank");
@@ -887,8 +887,13 @@ const LineBot = {
   },
 
   /* 設定好就傳；還沒設定就先帶著設定。回傳 { group, quota } 或 null */
+  /* 這個月的免費則數用完了（記在這支手機，下個月自動重新檢查） */
+  month(){ return ymd(twDate()).slice(0, 7); },
+  noQuota(){ try { return localStorage.getItem("lineNoQuota") === this.month(); } catch (e) { return false; } },
+  setNoQuota(on){ try { on ? localStorage.setItem("lineNoQuota", this.month()) : localStorage.removeItem("lineNoQuota"); } catch (e) {} },
   async send(text, btn, card){
     if (this.busy) return null;
+    if (card && this.noQuota()) return { noQuota: true };   // 已知額度用完：不連機器人，直接跳分享小卡（還在按鈕的點擊裡）
     if (!navigator.onLine) { toast("沒有網路，請連上網路後再傳", true); return null; }
     this.busy = true;
     const old = btn ? btn.innerHTML : "";
@@ -897,9 +902,12 @@ const LineBot = {
       let s = await this.call({ op: "status" });
       if (!s.ready) { if (btn) btn.innerHTML = old; if (!(await this.setupDialog())) return null; s = await this.call({ op: "status" }); }
       if (!s.group) { if (btn) btn.innerHTML = old; if (!(await this.pairDialog())) return null; s = await this.call({ op: "status" }); }
+      if (card && s.quota && s.quota.left === 0) { this.setNoQuota(true); return { noQuota: true, late: true }; }
+      if (s.quota && s.quota.left) this.setNoQuota(false);
       if (btn) btn.textContent = "傳送中…";
-      const r = await this.call({ op: "send", text, id: crypto.randomUUID ? crypto.randomUUID() : undefined,
+      const r = await this.call({ op: "send", text, id: crypto.randomUUID ? crypto.randomUUID() : undefined, 
         ...(card ? { flex: card.contents, alt: card.alt } : {}) });
+      if (r.noQuota || (card && r.queued)) { this.setNoQuota(true); return { noQuota: true, late: true }; }   // 剛好在這次用完：也直接改傳小卡圖片
       return { group: s.group, quota: r.quota, queued: !!r.queued };
     } catch (e) {
       toast(this.msg(e), true);
@@ -908,6 +916,21 @@ const LineBot = {
       this.busy = false;
       if (btn) { btn.disabled = false; btn.innerHTML = old; }
     }
+  },
+  /* 額度用完：直接跳手機的分享選單傳小卡圖片（用自己的 LINE 傳到群組）。
+     剛問過機器人（late）時，點擊已經過了一段時間，iPhone 不讓網頁直接開分享選單，就先做好圖片、跳一顆按鈕按一下。
+     回傳 true＝已交給分享選單 */
+  async shareCard(card, btn, name, late){
+    if (!late) { const r = await LineCard.shareImage(card, btn, name); if (r !== "again") return r; }
+    const made = LineCard.image(card); made.catch(() => {});
+    return new Promise(resolve => {
+      $("dlgBox").innerHTML = `<h4>LINE 這個月的免費則數用完了</h4><p>改用你自己的 LINE 傳小卡圖片到群組（不扣額度）。按下面的按鈕，選 LINE，再選群組。</p>
+        <div class="dlg-btns" style="flex-direction:column"><button type="button" class="btn line" data-yes>傳小卡到群組</button><button type="button" class="btn ghost" data-no>取消</button></div>`;
+      $("dlg").classList.add("show");
+      const yes = $("dlgBox").querySelector("[data-yes]");
+      $("dlgBox").querySelector("[data-no]").onclick = () => { closeDlg(); resolve(false); };
+      yes.onclick = async () => { const r = await LineCard.shareImage(card, yes, name, made); closeDlg(); resolve(r === true); };
+    });
   },
 };
 
